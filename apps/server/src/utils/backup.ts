@@ -1,9 +1,9 @@
 import fs from "fs";
 import { readSettings } from "./fileUtils.ts";
 
-const DATA_FILE = "./src/database/animu.json";
+const DATA_FILE = "./src/database/library.json";
 const BACKUP_DIR = "./src/database/backups"
-const BACKUP_FILENAME = /^animu-\d{12}\.json$/;
+const BACKUP_FILENAME = /^library-\d{12}\.json$/;
 
 export type BackupInfo = { filename: string; createdAt: number; sizeBytes: number };
 
@@ -13,7 +13,7 @@ export function createBackup(): string {
     }
 
     const timestamp = new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 12);
-    const backupPath = `${BACKUP_DIR}/animu-${timestamp}.json`;
+    const backupPath = `${BACKUP_DIR}/library-${timestamp}.json`;
 
     fs.copyFileSync(DATA_FILE, backupPath);
     return backupPath;
@@ -33,7 +33,7 @@ export function listBackups(): BackupInfo[] {
         .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-// Restoring is destructive to the current animu.json, so a safety backup of the current
+// Restoring is destructive to the current library.json, so a safety backup of the current
 // state is always taken first — restoring never has a one-way-door outcome.
 export function restoreBackup(filename: string): void {
     if (!BACKUP_FILENAME.test(filename)) {

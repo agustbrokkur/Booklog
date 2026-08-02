@@ -1,31 +1,31 @@
-import { PlayCircle, CheckCircle2, Layers, type LucideIcon, Diamond } from "lucide-react";
+import { BookOpen, CheckCircle2, Layers, type LucideIcon, Diamond } from "lucide-react";
 
-export type GroupType = "watching" | "watched" | "backlog" | "other";
-export const GROUP_TYPES: GroupType[] = ["watching", "backlog", "watched", "other"] as const;
+export type GroupType = "reading" | "read" | "backlog" | "other";
+export const GROUP_TYPES: GroupType[] = ["reading", "backlog", "read", "other"] as const;
 export const GROUP_TYPE_MAPPINGS = {
-	watching: "In Progress",
+	reading: "In Progress",
 	backlog: "Backlog",
-	watched: "Watched",
+	read: "Read",
 	other: "Other",
 } as const;
 
 export const GROUP_ICONS: Record<GroupType, LucideIcon> = {
-	watching: PlayCircle,
+	reading: BookOpen,
 	backlog: Layers,
-	watched: CheckCircle2,
+	read: CheckCircle2,
 	other: Diamond,
 };
 
 export const GROUP_COLORS: Record<GroupType, string> = {
-	watching: "#378ADD",
-	backlog: "#EF9F27",
-	watched: "#5DCAA5",
-	other: "#5B5FC7",
+	reading: "#c17a3e",
+	backlog: "#a8925c",
+	read: "#4f7d5c",
+	other: "#7d6a8c",
 };
 
 export const GROUP_COLOR_VARS: Record<GroupType, string> = {
-	watching: "var(--color-group-watching)",
+	reading: "var(--color-group-reading)",
 	backlog: "var(--color-group-backlog)",
-	watched: "var(--color-group-watched)",
+	read: "var(--color-group-read)",
 	other: "var(--color-group-other)",
 };

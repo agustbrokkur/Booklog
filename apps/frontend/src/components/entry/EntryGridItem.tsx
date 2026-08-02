@@ -5,13 +5,13 @@ import type { Entry } from "../../types/entry";
 import { resolveEntry } from "../../types/entry";
 import type { Section } from "../../types/section";
 import { STATUS_COLORS } from "../../types/status";
-import { EpisodeStepper } from "../layout/entry/EpisodeStepper";
+import { PageStepper } from "../layout/entry/PageStepper";
 import { MoveMenu } from "../layout/entry/MoveMenu";
 import { MediaTypeMenu } from "../layout/entry/MediaTypeMenu";
 import { StatusMenu } from "../layout/entry/StatusMenu";
 import { OpenButton } from "../layout/entry/OpenButton";
 import React from "react";
-import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useAnime";
+import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useLibrary";
 import { useOpenMenuTracker } from "../../hooks/useOpenMenuTracker";
 import { useEntryPanel } from "../../context/EntryPanelContext";
 
@@ -32,7 +32,7 @@ const Card = styled.div`
 	transition: border-color 150ms;
 
 	&:hover {
-		border-color: var(--color-group-watching);
+		border-color: var(--color-group-reading);
 	}
 	&:hover img {
 		transform: scale(1.05);
@@ -130,7 +130,7 @@ const Title = styled.button`
 	font: inherit;
 	cursor: pointer;
 	font-size: 16px;
-	color: #d1d5db;
+	color: var(--text-dim);
 	white-space: initial;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -141,7 +141,7 @@ const Title = styled.button`
 	-webkit-box-orient: vertical;
 
 	&:hover {
-		color: white;
+		color: var(--text);
 	}
 `;
 
@@ -151,10 +151,10 @@ interface Props {
 }
 
 export const EntryGridItem = React.memo(({ entry, sections }: Props) => {
-	const { displayTitle, displayCover, displayTotalEpisodes: total } = resolveEntry(entry);
+	const { displayTitle, displayCover, displayTotalPages: total } = resolveEntry(entry);
 	const color = STATUS_COLORS[entry.status];
 	const ratingValue = entry.score ?? entry.source?.communityRating ?? null;
-	const ratingColor = entry.score != null ? "var(--color-accent)" : "#fbbf24";
+	const ratingColor = entry.score != null ? "var(--color-accent)" : "var(--color-gold)";
 	const { mutate: adjustProgress } = useAdjustEntryProgress();
 	const { mutate: moveEntry } = useMoveEntryToSection();
 	const { mutate: updateMediaType } = useUpdateEntryMediaType();
@@ -180,7 +180,7 @@ export const EntryGridItem = React.memo(({ entry, sections }: Props) => {
 
 				<HoverScrim $forceOpen={menuOpen}>
 					<div onClick={(e) => e.stopPropagation()}>
-						<EpisodeStepper current={entry.progress ?? 0} total={total ?? undefined} onChange={(delta) => adjustProgress({ entry, delta })} transparent />
+						<PageStepper current={entry.progress ?? 0} total={total ?? undefined} onChange={(delta) => adjustProgress({ entry, delta })} transparent />
 					</div>
 					<ScrimRow onClick={(e) => e.stopPropagation()}>
 						<MediaTypeMenu
@@ -199,7 +199,7 @@ export const EntryGridItem = React.memo(({ entry, sections }: Props) => {
 							onOpenChange={(open) => setMenuOpen("move", open)}
 							transparent
 						/>
-						<OpenButton to={`/anime/${entry.id}`} transparent />
+						<OpenButton to={`/books/${entry.id}`} transparent />
 					</ScrimRow>
 				</HoverScrim>
 			</Card>

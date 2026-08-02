@@ -1,9 +1,9 @@
-import { AnimuList } from "../components/layout/AnimuList";
+import { BookList } from "../components/layout/BookList";
 
 export const Overview = () => {
 	return (
 		<>
-			<AnimuList />
+			<BookList />
 		</>
 	);
 };

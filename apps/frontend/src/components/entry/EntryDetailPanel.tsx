@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Maximize2, X } from "lucide-react";
 import { useEntryPanel } from "../../context/EntryPanelContext";
-import { useAnimu } from "../../hooks/useAnime";
+import { useLibrary } from "../../hooks/useLibrary";
 import { sortedSections } from "../../types/section";
 import { EntryDetailBody } from "./EntryDetailBody";
 import { Backdrop, Content, PanelWrap, ResizeHandle, Toolbar, ToolbarButton } from "./EntryDetailPanel.styles";
@@ -60,7 +60,7 @@ function useResizableWidth() {
 
 export const EntryDetailPanel = () => {
 	const { openEntryId, closePanel } = useEntryPanel();
-	const { data: animu } = useAnimu();
+	const { data: library } = useLibrary();
 	const navigate = useNavigate();
 	const location = useLocation();
 	const { width, startDragging } = useResizableWidth();
@@ -74,21 +74,21 @@ export const EntryDetailPanel = () => {
 		return () => document.removeEventListener("keydown", handleKeyDown);
 	}, [openEntryId, closePanel]);
 
-	const entry = openEntryId ? animu?.entries[openEntryId] : undefined;
+	const entry = openEntryId ? library?.entries[openEntryId] : undefined;
 	if (!openEntryId || !entry) return null;
 
-	const sections = animu ? sortedSections(animu.sections) : [];
+	const sections = library ? sortedSections(library.sections) : [];
 
 	const handleExpand = () => {
 		const id = entry.id;
 		closePanel();
-		navigate(`/anime/${id}`);
+		navigate(`/books/${id}`);
 	};
 
 	const handleDeleted = () => {
 		const id = entry.id;
 		closePanel();
-		if (location.pathname === `/anime/${id}`) navigate("/anime");
+		if (location.pathname === `/books/${id}`) navigate("/books");
 	};
 
 	return (

@@ -1,6 +1,6 @@
 export type EntryId = string & { readonly __brand: "Entry" };
 export type SectionId = string & { readonly __brand: "Section" };
-export type FranchiseId = string & { readonly __brand: "Franchise" };
+export type SeriesId = string & { readonly __brand: "Series" };
 
 // No I, L, O, U — avoids visual confusion with 1/0.
 const CROCKFORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -25,16 +25,16 @@ export function newSectionId(): SectionId {
     return `sec_${randomSuffix()}` as SectionId;
 }
 
-export function newFranchiseId(): FranchiseId {
-    return `fr_${randomSuffix()}` as FranchiseId;
+export function newSeriesId(): SeriesId {
+    return `sr_${randomSuffix()}` as SeriesId;
 }
 
 export function systemSectionId(slug: string): SectionId {
     return `sec_sys_${slug}` as SectionId;
 }
 
-export function franchiseIdFor(seedEntryId: EntryId): FranchiseId {
-    return `fr_of_${seedEntryId}` as FranchiseId;
+export function seriesIdFor(seedEntryId: EntryId): SeriesId {
+    return `sr_of_${seedEntryId}` as SeriesId;
 }
 
 export function asEntryId(raw: string): EntryId {
@@ -45,6 +45,6 @@ export function asSectionId(raw: string): SectionId {
     return raw as SectionId;
 }
 
-export function asFranchiseId(raw: string): FranchiseId {
-    return raw as FranchiseId;
+export function asSeriesId(raw: string): SeriesId {
+    return raw as SeriesId;
 }

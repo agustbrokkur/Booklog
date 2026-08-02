@@ -4,7 +4,7 @@ import { handleError } from "../utils/errorUtils.ts";
 
 const backupRouter = Router();
 
-// GET /api/animu/backups
+// GET /api/library/backups
 // list existing backups, newest first
 backupRouter.get("/", (_: Request, res: Response) => {
     try {
@@ -14,7 +14,7 @@ backupRouter.get("/", (_: Request, res: Response) => {
     }
 });
 
-// POST /api/animu/backups
+// POST /api/library/backups
 // create a new backup of the current data
 backupRouter.post("/", (_: Request, res: Response) => {
     try {
@@ -26,8 +26,8 @@ backupRouter.post("/", (_: Request, res: Response) => {
     }
 });
 
-// POST /api/animu/backups/:filename/restore
-// restore animu.json from an existing backup, safety-backing up the current state first
+// POST /api/library/backups/:filename/restore
+// restore library.json from an existing backup, safety-backing up the current state first
 backupRouter.post("/:filename/restore", (req: Request<{ filename: string }>, res: Response) => {
     try {
         const { filename } = req.params;

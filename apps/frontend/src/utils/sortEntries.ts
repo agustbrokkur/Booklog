@@ -11,18 +11,18 @@ const getSortValue = (entry: Entry, key: SortKey): number | string | null => {
 			return entry.score;
 		case "communityRating":
 			return entry.source?.communityRating ?? null;
-		case "episodesWatched":
+		case "pagesRead":
 			return entry.progress;
-		case "totalEpisodes":
-			return resolveEntry(entry).displayTotalEpisodes;
+		case "totalPages":
+			return resolveEntry(entry).displayTotalPages;
 		case "addedAt":
 			return entry.timestamps.added;
 		case "startedAt":
 			return entry.timestamps.lastStarted;
 		case "finishedAt":
 			return entry.timestamps.lastFinished;
-		case "aired":
-			return entry.source?.airedFrom ?? null;
+		case "published":
+			return entry.source?.publishedDate ?? null;
 		default:
 			return null;
 	}

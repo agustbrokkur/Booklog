@@ -1,6 +1,6 @@
 // types/sort.ts
 
-export type SortKey = "custom" | "title" | "score" | "communityRating" | "episodesWatched" | "totalEpisodes" | "addedAt" | "startedAt" | "finishedAt" | "aired";
+export type SortKey = "custom" | "title" | "score" | "communityRating" | "pagesRead" | "totalPages" | "addedAt" | "startedAt" | "finishedAt" | "published";
 
 export type SortDirection = "asc" | "desc";
 
@@ -16,12 +16,12 @@ export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
 	{ key: "title", label: "Title" },
 	{ key: "score", label: "Your Rating" },
 	{ key: "communityRating", label: "Community Rating" },
-	{ key: "episodesWatched", label: "Episodes Watched" },
-	{ key: "totalEpisodes", label: "Total Episodes" },
+	{ key: "pagesRead", label: "Pages Read" },
+	{ key: "totalPages", label: "Total Pages" },
 	{ key: "addedAt", label: "Date Added" },
 	{ key: "startedAt", label: "Date Started" },
 	{ key: "finishedAt", label: "Date Finished" },
-	{ key: "aired", label: "Date Aired" },
+	{ key: "published", label: "Date Published" },
 ];
 
 // Sensible starting direction when a key is first selected (newest/highest first for most fields).
@@ -30,10 +30,10 @@ export const SORT_DEFAULT_DIRECTION: Record<SortKey, SortDirection> = {
 	title: "asc",
 	score: "desc",
 	communityRating: "desc",
-	episodesWatched: "desc",
-	totalEpisodes: "desc",
+	pagesRead: "desc",
+	totalPages: "desc",
 	addedAt: "desc",
 	startedAt: "desc",
 	finishedAt: "desc",
-	aired: "desc",
+	published: "desc",
 };

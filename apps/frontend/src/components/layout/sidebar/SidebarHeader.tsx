@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import styled from "styled-components";
-import { useAnimu } from "../../../hooks/useAnime";
+import { useLibrary } from "../../../hooks/useLibrary";
 import { type GroupType, GROUP_TYPES, GROUP_TYPE_MAPPINGS, GROUP_COLOR_VARS } from "../../../types/groupType";
 import { sectionEntryIds } from "../../../types/section";
 import { Link } from "react-router";
@@ -64,22 +64,22 @@ const CountNumber = styled.span`
 `;
 
 export const SidebarHeader = () => {
-	const { data: animu, isLoading } = useAnimu();
+	const { data: library, isLoading } = useLibrary();
 
 	const counts = useMemo<GroupCount[]>(() => {
-		if (!animu) return [];
+		if (!library) return [];
 
 		return GROUP_TYPES.map((group) => ({
 			name: group,
-			count: Object.values(animu.sections)
+			count: Object.values(library.sections)
 				.filter((section) => section.group === group)
 				.reduce((total, section) => total + sectionEntryIds(section).length, 0),
 		}));
-	}, [animu, isLoading]);
+	}, [library, isLoading]);
 
 	return (
 		<Wrap>
-			<Logo to={"/"}>Animulog</Logo>
+			<Logo to={"/"}>Booklog</Logo>
 
 			<CountColumn>
 				{counts.map((x) => (

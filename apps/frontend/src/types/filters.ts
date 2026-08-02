@@ -15,15 +15,15 @@ export interface DateRange {
 export interface EntryFilters {
 	mediaTypes: MediaType[];
 	statuses: Status[];
-	genres: string[];
-	studios: string[];
+	subjects: string[];
+	authors: string[];
 	tags: string[];
 	favoriteOnly: boolean;
 
-	episodeRange: NumberRange; // resolved total episodes (totalEpisodesOverride ?? source.totalEpisodes)
+	pageRange: NumberRange; // resolved total pages (totalPagesOverride ?? source.pageCount)
 	scoreRange: NumberRange; // your own score (entry.score)
 
-	airedRange: DateRange; // entry.source.airedFrom
+	publishedRange: DateRange; // entry.source.publishedDate
 	startedRange: DateRange; // entry.timestamps.lastStarted
 	finishedRange: DateRange; // entry.timestamps.lastFinished
 	droppedRange: DateRange; // entry.timestamps.lastDropped
@@ -35,13 +35,13 @@ export const EMPTY_DATE_RANGE: DateRange = { from: null, to: null };
 export const EMPTY_FILTERS: EntryFilters = {
 	mediaTypes: [],
 	statuses: [],
-	genres: [],
-	studios: [],
+	subjects: [],
+	authors: [],
 	tags: [],
 	favoriteOnly: false,
-	episodeRange: EMPTY_RANGE,
+	pageRange: EMPTY_RANGE,
 	scoreRange: EMPTY_RANGE,
-	airedRange: EMPTY_DATE_RANGE,
+	publishedRange: EMPTY_DATE_RANGE,
 	startedRange: EMPTY_DATE_RANGE,
 	finishedRange: EMPTY_DATE_RANGE,
 	droppedRange: EMPTY_DATE_RANGE,
@@ -54,13 +54,13 @@ export function isFiltersActive(filters: EntryFilters): boolean {
 	return (
 		filters.mediaTypes.length > 0 ||
 		filters.statuses.length > 0 ||
-		filters.genres.length > 0 ||
-		filters.studios.length > 0 ||
+		filters.subjects.length > 0 ||
+		filters.authors.length > 0 ||
 		filters.tags.length > 0 ||
 		filters.favoriteOnly ||
-		isRangeActive(filters.episodeRange) ||
+		isRangeActive(filters.pageRange) ||
 		isRangeActive(filters.scoreRange) ||
-		isDateRangeActive(filters.airedRange) ||
+		isDateRangeActive(filters.publishedRange) ||
 		isDateRangeActive(filters.startedRange) ||
 		isDateRangeActive(filters.finishedRange) ||
 		isDateRangeActive(filters.droppedRange)

@@ -122,21 +122,21 @@ interface SourceMatchPickerProps {
 export const SourceMatchPicker = ({ entryTitle, onSelect, onClose }: SourceMatchPickerProps) => {
 	const [query, setQuery] = useState(entryTitle);
 	// Separate from `query` so editing the search box never fires a request on its own — only
-	// pressing the search button (or Enter) commits it, to keep AniList calls deliberate.
+	// pressing the search button (or Enter) commits it, to keep Google Books calls deliberate.
 	const [searchTerm, setSearchTerm] = useState(entryTitle);
 	const [selected, setSelected] = useState<SourceCandidate | null>(null);
-	const { data: results, isFetching } = useSourceSearch(searchTerm, searchTerm.trim().length > 1);
+	const { data: results, isFetching, isError, error } = useSourceSearch(searchTerm, searchTerm.trim().length > 1);
 
 	const handleSearch = () => setSearchTerm(query);
 
 	const handleSubmit = () => {
 		if (!selected) return;
-		const { format: _format, ...source } = selected;
+		const { printType: _printType, authors: _authors, ...source } = selected;
 		onSelect(source);
 	};
 
 	return (
-		<FormDialog title="Fetch source from AniList" confirmLabel="Apply" wide="xl" submitDisabled={!selected} onSubmit={handleSubmit} onCancel={onClose}>
+		<FormDialog title="Fetch source from Google Books" confirmLabel="Apply" wide="xl" submitDisabled={!selected} onSubmit={handleSubmit} onCancel={onClose}>
 			<SearchRow>
 				<Input
 					type="text"
@@ -150,7 +150,7 @@ export const SourceMatchPicker = ({ entryTitle, onSelect, onClose }: SourceMatch
 							handleSearch();
 						}
 					}}
-					placeholder="Search AniList titles..."
+					placeholder="Search Google Books titles..."
 					autoFocus
 				/>
 				<SearchButton type="button" onClick={handleSearch}>
@@ -166,21 +166,23 @@ export const SourceMatchPicker = ({ entryTitle, onSelect, onClose }: SourceMatch
 
 			<Grid>
 				{isFetching && <Empty>Searching…</Empty>}
-				{!isFetching && results?.length === 0 && <Empty>No results</Empty>}
+				{!isFetching && isError && <Empty>{error instanceof Error ? error.message : "Search failed"}</Empty>}
+				{!isFetching && !isError && results?.length === 0 && <Empty>No results</Empty>}
 				{!isFetching &&
+					!isError &&
 					results?.map((candidate) => {
-						const title = candidate.englishTitle || candidate.japaneseTitle || "Untitled";
-						const year = candidate.airedFrom != null ? new Date(candidate.airedFrom).getFullYear() : null;
+						const title = candidate.title || "Untitled";
+						const year = candidate.publishedDate != null ? new Date(candidate.publishedDate).getFullYear() : null;
 						return (
 							<Card key={candidate.externalId} type="button" $selected={selected?.externalId === candidate.externalId} onClick={() => setSelected(candidate)}>
 								{candidate.coverUrl ? <Cover src={candidate.coverUrl} loading="lazy" decoding="async" /> : <CoverFallback />}
 								<CardInfo>
 									<CardTitle>{title}</CardTitle>
 									<CardMeta>
-										{candidate.format?.replaceAll("_", " ") ?? "Unknown"}
+										{candidate.authors.length > 0 ? candidate.authors.join(", ") : "Unknown author"}
 										{year != null && ` · ${year}`}
 									</CardMeta>
-									<CardMeta>{candidate.totalEpisodes != null ? `${candidate.totalEpisodes} eps` : "? eps"}</CardMeta>
+									<CardMeta>{candidate.pageCount != null ? `${candidate.pageCount} pages` : "? pages"}</CardMeta>
 									{candidate.communityRating != null && (
 										<CardMeta>
 											<Star size={10} fill="var(--color-gold)" color="var(--color-gold)" /> {candidate.communityRating}

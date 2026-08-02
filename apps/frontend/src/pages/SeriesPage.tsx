@@ -3,7 +3,7 @@ import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { FolderOpen } from "lucide-react";
 import { EntryRenderer, type ViewMode } from "../components/entry/EntryRenderer";
-import { useAnimu, useReorderFranchiseEntries, useUpdateEntryFranchise } from "../hooks/useAnime";
+import { useLibrary, useReorderSeriesEntries, useUpdateEntrySeries } from "../hooks/useLibrary";
 import { ViewModeSwitcher } from "../components/layout/actions/ViewModeSwitcher";
 import { AddButton } from "../components/layout/actions/AddButton";
 import { FormDialog } from "../components/ui/FormDialog";
@@ -36,7 +36,7 @@ const HeaderActions = styled.div`
 	gap: 10px;
 `;
 
-const FranchiseHeader = styled.h1`
+const SeriesHeader = styled.h1`
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -99,32 +99,32 @@ const EmptyHint = styled.span`
 	font-size: 13px;
 `;
 
-export const FranchiseView = () => {
-	const { franchiseId } = useParams();
-	const { data: animu } = useAnimu();
+export const SeriesView = () => {
+	const { seriesId } = useParams();
+	const { data: library } = useLibrary();
 	const [viewMode, setViewMode] = useState<ViewMode>("list");
 	const deferredViewMode = useDeferredValue(viewMode);
 	const [adding, setAdding] = useState(false);
 
-	const franchise = franchiseId ? animu?.franchises[franchiseId] : undefined;
-	const sections = useMemo(() => (animu ? sortedSections(animu.sections) : []), [animu]);
-	const memberIds = useMemo(() => franchise?.entryIds ?? [], [franchise]);
+	const series = seriesId ? library?.series[seriesId] : undefined;
+	const sections = useMemo(() => (library ? sortedSections(library.sections) : []), [library]);
+	const memberIds = useMemo(() => series?.entryIds ?? [], [series]);
 	const entries = useMemo(() => {
-		if (!animu) return [];
-		return memberIds.map((id) => animu.entries[id]).filter((e): e is Entry => e != null);
-	}, [memberIds, animu]);
+		if (!library) return [];
+		return memberIds.map((id) => library.entries[id]).filter((e): e is Entry => e != null);
+	}, [memberIds, library]);
 	const entryOrder = useMemo(() => new Map(memberIds.map((id, index) => [id, index])), [memberIds]);
 	const candidateEntries = useMemo(() => {
-		if (!animu) return [];
+		if (!library) return [];
 		const memberSet = new Set(memberIds);
-		return Object.values(animu.entries).filter((e) => !memberSet.has(e.id));
-	}, [animu, memberIds]);
+		return Object.values(library.entries).filter((e) => !memberSet.has(e.id));
+	}, [library, memberIds]);
 
-	const { mutate: assignEntryFranchise } = useUpdateEntryFranchise();
-	const reorderMutation = useReorderFranchiseEntries();
+	const { mutate: assignEntrySeries } = useUpdateEntrySeries();
+	const reorderMutation = useReorderSeriesEntries();
 	const handleReorder = useCallback(
 		(entryId: string, newIndex: number) => {
-			if (!franchise) return;
+			if (!series) return;
 			const currentIndex = memberIds.indexOf(entryId);
 			if (currentIndex === -1) return;
 
@@ -134,22 +134,22 @@ export const FranchiseView = () => {
 			const next = [...memberIds];
 			next.splice(currentIndex, 1);
 			next.splice(clamped, 0, entryId);
-			reorderMutation.mutate({ franchiseId: franchise.id, entryIds: next });
+			reorderMutation.mutate({ seriesId: series.id, entryIds: next });
 		},
-		[franchise, memberIds, reorderMutation],
+		[series, memberIds, reorderMutation],
 	);
 
-	if (!franchise) return null;
+	if (!series) return null;
 
 	return (
 		<Wrap>
 			<Header>
 				<TitleGroup>
-					<FranchiseHeader>
+					<SeriesHeader>
 						<FolderOpen size={24} color="var(--color-brand)" />
-						{franchise.title}
+						{series.title}
 						<EntryCount>{memberIds.length}</EntryCount>
-					</FranchiseHeader>
+					</SeriesHeader>
 				</TitleGroup>
 				<HeaderActions>
 					<ViewModeSwitcher viewMode={viewMode} onViewModeChange={setViewMode} />
@@ -159,7 +159,7 @@ export const FranchiseView = () => {
 
 			{entries.length === 0 ? (
 				<EmptyState>
-					<EmptyTitle>No entries in this franchise</EmptyTitle>
+					<EmptyTitle>No entries in this series</EmptyTitle>
 					<EmptyHint>Add entries above, or assign them to it from their own edit panel.</EmptyHint>
 				</EmptyState>
 			) : (
@@ -172,7 +172,7 @@ export const FranchiseView = () => {
 
 			{adding && (
 				<FormDialog title="Add Entries" confirmLabel="Done" cancelLabel="Close" wide onSubmit={() => setAdding(false)} onCancel={() => setAdding(false)}>
-					<EntryPickList entries={candidateEntries} onPick={(entry) => assignEntryFranchise({ entryId: entry.id, title: franchise.title })} />
+					<EntryPickList entries={candidateEntries} onPick={(entry) => assignEntrySeries({ entryId: entry.id, title: series.title })} />
 				</FormDialog>
 			)}
 		</Wrap>

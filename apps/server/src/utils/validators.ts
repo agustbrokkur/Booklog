@@ -1,7 +1,7 @@
-import { MEDIA_TYPES, GROUP_TYPES, STATUSES } from "../models/animu.model.ts";
+import { MEDIA_TYPES, GROUP_TYPES, STATUSES } from "../models/library.model.ts";
 import type { CreateEntry, UpdateEntry, EntrySource } from "../models/entry.model.ts";
 import type { CreateSection, UpdateSection } from "../models/section.model.ts";
-import type { UpdateFranchise } from "../models/franchise.model.ts";
+import type { UpdateSeries } from "../models/series.model.ts";
 import type { Settings } from "../models/settings.model.ts";
 
 export function isValidId(value: string): boolean {
@@ -90,21 +90,21 @@ export function validateCreateSection(section: CreateSection): string | null {
     return "Invalid section kind";
 }
 
-export function validateFranchiseEntries(franchiseEntryList: string[]): string | null {
-    if (!isValidIdArray(franchiseEntryList)) {
-        return "Invalid franchise entry list";
+export function validateSeriesEntries(seriesEntryList: string[]): string | null {
+    if (!isValidIdArray(seriesEntryList)) {
+        return "Invalid series entry list";
     }
     return null;
 }
 
-export function validateUpdateFranchise(franchise: UpdateFranchise): string | null {
-    if (!franchise || typeof franchise !== "object" || Array.isArray(franchise)) {
-        return "Invalid franchise";
+export function validateUpdateSeries(series: UpdateSeries): string | null {
+    if (!series || typeof series !== "object" || Array.isArray(series)) {
+        return "Invalid series";
     }
-    if (!isValidString(franchise.title)) {
-        return "Invalid franchise title";
+    if (!isValidString(series.title)) {
+        return "Invalid series title";
     }
-    if (!isValidUrl(franchise.coverUrl)) {
+    if (!isValidUrl(series.coverUrl)) {
         return "Invalid coverUrl";
     }
     return null;
@@ -135,11 +135,14 @@ export function validateCreateEntry(entry: CreateEntry): string | null {
     if (!isValidString(entry.title)) {
         return "Invalid title";
     }
+    if (!isValidStringArray(entry.author)) {
+        return "Invalid author";
+    }
     if (entry.coverOverride !== null && !isValidUrl(entry.coverOverride)) {
         return "Invalid coverOverride";
     }
-    if (!isValidOptionalNumber(entry.totalEpisodesOverride)) {
-        return "Invalid totalEpisodesOverride";
+    if (!isValidOptionalNumber(entry.totalPagesOverride)) {
+        return "Invalid totalPagesOverride";
     }
     if (!isValidStringArray(entry.tags)) {
         return "Invalid tags";
@@ -200,14 +203,28 @@ export function validateSettings(settings: Settings): string | null {
     if (!Number.isFinite(settings.autoBackup.intervalHours) || settings.autoBackup.intervalHours <= 0) {
         return "Invalid autoBackup.intervalHours";
     }
-    if (!Number.isFinite(settings.anilistRequestsPerMinute) || settings.anilistRequestsPerMinute <= 0) {
-        return "Invalid anilistRequestsPerMinute";
+    if (!Number.isFinite(settings.googleBooksRequestsPerMinute) || settings.googleBooksRequestsPerMinute <= 0) {
+        return "Invalid googleBooksRequestsPerMinute";
+    }
+    if (settings.googleBooksApiKey !== null && typeof settings.googleBooksApiKey !== "string") {
+        return "Invalid googleBooksApiKey";
+    }
+    if (settings.hardcoverApiKey !== null && typeof settings.hardcoverApiKey !== "string") {
+        return "Invalid hardcoverApiKey";
+    }
+    if (!Number.isFinite(settings.hardcoverRequestsPerMinute) || settings.hardcoverRequestsPerMinute <= 0) {
+        return "Invalid hardcoverRequestsPerMinute";
     }
     return null;
 }
 
 export function validateEntrySource(entrySource: EntrySource): string | null {
-    if (entrySource.provider !== "mal" && entrySource.provider !== "anilist" && entrySource.provider !== "legacy") {
+    if (
+        entrySource.provider !== "hardcover" &&
+        entrySource.provider !== "google_books" &&
+        entrySource.provider !== "open_library" &&
+        entrySource.provider !== "legacy"
+    ) {
         return "Invalid provider";
     }
     if (!isValidString(entrySource.externalId)) {
@@ -216,35 +233,32 @@ export function validateEntrySource(entrySource: EntrySource): string | null {
     if (!isValidNumber(entrySource.fetchedAt)) {
         return "Invalid fetchedAt";
     }
-    if (!isValidString(entrySource.englishTitle)) {
-        return "Invalid English Title";
-    }
-    if (!isValidString(entrySource.japaneseTitle)) {
-        return "Invalid Japanese Title";
+    if (!isValidString(entrySource.title)) {
+        return "Invalid title";
     }
     if (!isValidString(entrySource.synopsis)) {
         return "Invalid Synopsis";
     }
-    if (!isValidStringArray(entrySource.studios)) {
-        return "Invalid studios list";
+    if (entrySource.publisher !== null && !isValidString(entrySource.publisher)) {
+        return "Invalid publisher";
     }
-    if (!isValidStringArray(entrySource.genres)) {
-        return "Invalid genres list";
+    if (!isValidStringArray(entrySource.subjects)) {
+        return "Invalid subjects list";
     }
     if (!isValidUrl(entrySource.coverUrl)) {
         return "Invalid coverUrl";
     }
-    if (!isValidOptionalNumber(entrySource.totalEpisodes)) {
-        return "Invalid totalEpisodes";
+    if (entrySource.isbn !== null && !isValidString(entrySource.isbn)) {
+        return "Invalid isbn";
+    }
+    if (!isValidOptionalNumber(entrySource.pageCount)) {
+        return "Invalid pageCount";
     }
     if (!isValidOptionalNumber(entrySource.communityRating)) {
         return "Invalid communityRating";
     }
-    if (!isValidOptionalNumber(entrySource.airedFrom)) {
-        return "Invalid airedFrom";
-    }
-    if (!isValidOptionalNumber(entrySource.airedTo)) {
-        return "Invalid airedTo";
+    if (!isValidOptionalNumber(entrySource.publishedDate)) {
+        return "Invalid publishedDate";
     }
 
     return null;

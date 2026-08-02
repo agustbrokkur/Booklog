@@ -1,7 +1,7 @@
 import { Link, useLocation, useParams } from "react-router";
 import styled from "styled-components";
 import { ChevronRight } from "lucide-react";
-import { useAnimu } from "../../../hooks/useAnime";
+import { useLibrary } from "../../../hooks/useLibrary";
 import { resolveEntry } from "../../../types/entry";
 import { sectionEntryIds } from "../../../types/section";
 
@@ -45,36 +45,36 @@ const Separator = styled(ChevronRight)`
 `;
 
 export const Breadcrumb = () => {
-	const { animeId, sectionId, franchiseId } = useParams();
+	const { bookId, sectionId, seriesId } = useParams();
 	const { pathname } = useLocation();
-	const { data: animu } = useAnimu();
+	const { data: library } = useLibrary();
 
-	const entryItem = animeId ? animu?.entries[animeId] : undefined;
+	const entryItem = bookId ? library?.entries[bookId] : undefined;
 
 	const sectionItem = sectionId
-		? animu?.sections[sectionId]
-		: animeId
-			? Object.values(animu?.sections ?? {}).find((s) => sectionEntryIds(s).includes(animeId))
+		? library?.sections[sectionId]
+		: bookId
+			? Object.values(library?.sections ?? {}).find((s) => sectionEntryIds(s).includes(bookId))
 			: undefined;
 
-	const franchiseItem = franchiseId ? animu?.franchises[franchiseId] : undefined;
+	const seriesItem = seriesId ? library?.series[seriesId] : undefined;
 
 	const crumbs = [{ label: "Overview", path: "/" }];
 
 	if (entryItem) {
 		crumbs.push({ label: sectionItem?.label ?? "N/A", path: `/sections/${sectionItem?.id ?? "N/A"}` });
-		crumbs.push({ label: resolveEntry(entryItem).displayTitle, path: `/anime/${entryItem.id}` });
+		crumbs.push({ label: resolveEntry(entryItem).displayTitle, path: `/books/${entryItem.id}` });
 	} else if (sectionItem) {
 		crumbs.push({ label: sectionItem.label, path: `/sections/${sectionItem.id}` });
-	} else if (franchiseItem) {
-		crumbs.push({ label: "Franchises", path: "/franchises" });
-		crumbs.push({ label: franchiseItem.title, path: `/franchises/${franchiseItem.id}` });
-	} else if (pathname === "/anime") {
-		crumbs.push({ label: "Library", path: "/anime" });
+	} else if (seriesItem) {
+		crumbs.push({ label: "Series", path: "/series" });
+		crumbs.push({ label: seriesItem.title, path: `/series/${seriesItem.id}` });
+	} else if (pathname === "/books") {
+		crumbs.push({ label: "Library", path: "/books" });
 	} else if (pathname === "/sections") {
 		crumbs.push({ label: "Sections", path: "/sections" });
-	} else if (pathname === "/franchises") {
-		crumbs.push({ label: "Franchises", path: "/franchises" });
+	} else if (pathname === "/series") {
+		crumbs.push({ label: "Series", path: "/series" });
 	}
 
 	return (

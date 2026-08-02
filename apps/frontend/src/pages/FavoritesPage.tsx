@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import { useDeferredValue, useMemo, useState } from "react";
 import { EntryRenderer, type ViewMode } from "../components/entry/EntryRenderer";
-import { useAnimu } from "../hooks/useAnime";
+import { useLibrary } from "../hooks/useLibrary";
 import { Star } from "lucide-react";
 import { ViewModeSwitcher } from "../components/layout/actions/ViewModeSwitcher";
 import { SearchInput } from "../components/layout/actions/SearchInput";
@@ -111,7 +111,7 @@ const EmptyHint = styled.span`
 `;
 
 export const FavoritesView = () => {
-	const { data: animu } = useAnimu();
+	const { data: library } = useLibrary();
 	const [viewMode, setViewMode] = useState<ViewMode>("grid");
 	const deferredViewMode = useDeferredValue(viewMode);
 	const [search, setSearch] = useState("");
@@ -119,11 +119,11 @@ export const FavoritesView = () => {
 	const [sort, setSort] = useState<EntrySort>(DEFAULT_SORT);
 	const debouncedSearch = useDebouncedValue(search, 200);
 
-	const sections = useMemo(() => (animu ? sortedSections(animu.sections) : []), [animu]);
+	const sections = useMemo(() => (library ? sortedSections(library.sections) : []), [library]);
 	const entries = useMemo(() => {
-		if (!animu) return [];
-		return Object.values(animu.entries).filter((entry): entry is Entry => entry.favorite);
-	}, [animu]);
+		if (!library) return [];
+		return Object.values(library.entries).filter((entry): entry is Entry => entry.favorite);
+	}, [library]);
 
 	const searchedEntries = useEntrySearch(entries, debouncedSearch, "quick");
 

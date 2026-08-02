@@ -49,7 +49,7 @@ export const useRestoreBackup = () => {
 		mutationFn: (filename: string) => restoreBackup(filename),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["backups"] });
-			queryClient.invalidateQueries({ queryKey: ["animu"] });
+			queryClient.invalidateQueries({ queryKey: ["library"] });
 		},
 	});
 };
@@ -65,6 +65,6 @@ export const useCommitImport = () => {
 
 	return useMutation({
 		mutationFn: (rows: ImportRow[]) => commitImport(rows),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["animu"] }),
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["library"] }),
 	});
 };

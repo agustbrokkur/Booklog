@@ -35,22 +35,22 @@ export interface RatingBucket {
 
 export interface Statistics {
 	totalEntries: number;
-	totalEpisodesWatched: number;
+	totalPagesRead: number;
 	averageRating: number | null;
 	favoritesCount: number;
 	ratedCount: number;
-	genreCount: number;
-	studioCount: number;
-	totalRewatches: number;
+	subjectCount: number;
+	authorCount: number;
+	totalRereads: number;
 	metadataCoverage: number; // 0-100, % of entries with a non-null source
 	statusBreakdown: StatBreakdownSlice[];
 	mediaTypeBreakdown: StatBreakdownSlice[];
 	sectionBreakdown: RankedCount[];
 	activityOverTime: ActivityMonth[];
-	topGenres: RankedCount[];
-	topStudios: RankedCount[];
-	topFranchises: RankedCount[];
-	topRewatches: RankedCount[];
+	topSubjects: RankedCount[];
+	topAuthors: RankedCount[];
+	topSeries: RankedCount[];
+	topRereads: RankedCount[];
 	ratingDistribution: RatingBucket[];
 }
 
@@ -70,11 +70,11 @@ function topN(counts: Map<string, number>, n: number): RankedCount[] {
 }
 
 /**
- * Groups entries into franchises via connected components over `relations`.
+ * Groups entries into series via connected components over `relations`.
  * This over-merges (one loose "related" edge fuses two unrelated clusters) — it's a rough
- * clustering for the stats page, not the curated `Franchise` records the backend can store.
+ * clustering for the stats page, not the curated `Series` records the backend can store.
  */
-function computeFranchises(entries: Entry[], relations: Relation[], n: number): RankedCount[] {
+function computeSeries(entries: Entry[], relations: Relation[], n: number): RankedCount[] {
 	const byId = new Map(entries.map((e) => [e.id, e]));
 	const parent = new Map<string, string>();
 
@@ -115,7 +115,7 @@ function computeFranchises(entries: Entry[], relations: Relation[], n: number): 
 		.slice(0, n)
 		.map((cluster) => {
 			const earliest = cluster.reduce((oldest, e) =>
-				(e.source?.airedFrom ?? e.timestamps.added) < (oldest.source?.airedFrom ?? oldest.timestamps.added) ? e : oldest,
+				(e.source?.publishedDate ?? e.timestamps.added) < (oldest.source?.publishedDate ?? oldest.timestamps.added) ? e : oldest,
 			);
 			return { label: resolveEntry(earliest).displayTitle, count: cluster.length };
 		});
@@ -125,7 +125,7 @@ export function computeStatistics(entriesById: Record<string, Entry>, sectionsBy
 	const entries = Object.values(entriesById);
 	const sections = sortedSections(sectionsById);
 	const totalEntries = entries.length;
-	const totalEpisodesWatched = entries.reduce((sum, e) => sum + (e.progress ?? 0), 0);
+	const totalPagesRead = entries.reduce((sum, e) => sum + (e.progress ?? 0), 0);
 	const favoritesCount = entries.filter((e) => e.favorite).length;
 
 	const ratedEntries = entries.filter((e): e is Entry & { score: number } => e.score != null);
@@ -171,27 +171,27 @@ export function computeStatistics(entriesById: Record<string, Entry>, sectionsBy
 		}
 	}
 
-	const genreCounts = new Map<string, number>();
-	const studioCounts = new Map<string, number>();
+	const subjectCounts = new Map<string, number>();
+	const authorCounts = new Map<string, number>();
 	for (const entry of entries) {
-		for (const genre of entry.source?.genres ?? []) genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1);
-		for (const studio of entry.source?.studios ?? []) studioCounts.set(studio, (studioCounts.get(studio) ?? 0) + 1);
+		for (const subject of entry.source?.subjects ?? []) subjectCounts.set(subject, (subjectCounts.get(subject) ?? 0) + 1);
+		for (const author of entry.author ?? []) authorCounts.set(author, (authorCounts.get(author) ?? 0) + 1);
 	}
 
 	const sectionBreakdown: RankedCount[] = [...sections]
 		.sort((a, b) => sectionEntryIds(b).length - sectionEntryIds(a).length)
 		.map((section) => ({ label: section.label, count: sectionEntryIds(section).length, color: GROUP_COLOR_VARS[section.group] }));
 
-	const topFranchises = computeFranchises(entries, relations, 8);
+	const topSeries = computeSeries(entries, relations, 8);
 
-	const rewatchCounts = new Map<string, number>();
-	let totalRewatches = 0;
+	const rereadCounts = new Map<string, number>();
+	let totalRereads = 0;
 	for (const entry of entries) {
-		const rewatches = Math.max(0, entry.timestamps.finishedCount - 1);
-		if (rewatches > 0) rewatchCounts.set(resolveEntry(entry).displayTitle, rewatches);
-		totalRewatches += rewatches;
+		const rereads = Math.max(0, entry.timestamps.finishedCount - 1);
+		if (rereads > 0) rereadCounts.set(resolveEntry(entry).displayTitle, rereads);
+		totalRereads += rereads;
 	}
-	const topRewatches = topN(rewatchCounts, 8);
+	const topRereads = topN(rereadCounts, 8);
 
 	const sourcedCount = entries.filter((e) => e.source != null).length;
 	const metadataCoverage = totalEntries > 0 ? Math.round((sourcedCount / totalEntries) * 100) : 0;
@@ -208,22 +208,22 @@ export function computeStatistics(entriesById: Record<string, Entry>, sectionsBy
 
 	return {
 		totalEntries,
-		totalEpisodesWatched,
+		totalPagesRead,
 		averageRating,
 		favoritesCount,
 		ratedCount: ratedEntries.length,
-		genreCount: genreCounts.size,
-		studioCount: studioCounts.size,
-		totalRewatches,
+		subjectCount: subjectCounts.size,
+		authorCount: authorCounts.size,
+		totalRereads,
 		metadataCoverage,
 		statusBreakdown,
 		mediaTypeBreakdown,
 		sectionBreakdown,
 		activityOverTime: months,
-		topGenres: topN(genreCounts, 8),
-		topStudios: topN(studioCounts, 8),
-		topFranchises,
-		topRewatches,
+		topSubjects: topN(subjectCounts, 8),
+		topAuthors: topN(authorCounts, 8),
+		topSeries,
+		topRereads,
 		ratingDistribution,
 	};
 }

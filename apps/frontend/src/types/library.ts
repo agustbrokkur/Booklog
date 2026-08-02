@@ -1,11 +1,11 @@
 import type { Entry } from "./entry";
 import type { Section } from "./section";
-import type { Franchise } from "./franchise";
+import type { Series } from "./series";
 import type { Relation } from "./relation";
 
-export type Animu = {
+export type Library = {
 	entries: Record<string, Entry>;
 	sections: Record<string, Section>;
-	franchises: Record<string, Franchise>;
+	series: Record<string, Series>;
 	relations: Relation[];
 };

@@ -15,7 +15,7 @@ const Track = styled.div`
 	flex: 1;
 	height: 6px;
 	border-radius: 999px;
-	background: #242428;
+	background: var(--bg-4);
 	overflow: hidden;
 `;
 
@@ -26,7 +26,7 @@ const Fill = styled.div<{ $percent: number; $color: string }>`
 	width: ${({ $percent }) => $percent}%;
 `;
 
-export const EpisodeProgress = ({ current, total, color = "#2dd4bf" }: { current: number; total: number; color?: string }) => (
+export const PageProgress = ({ current, total, color = "#c9a227" }: { current: number; total: number; color?: string }) => (
 	<Wrap $color={color}>
 		<Track>
 			<Fill $percent={Math.min(100, (current / total) * 100)} $color={color} />

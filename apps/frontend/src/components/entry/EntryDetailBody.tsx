@@ -1,15 +1,14 @@
 // EntryDetailBody.tsx
 import { useState } from "react";
 import { FolderOpen, Pencil, Plus, RefreshCw, Star, Trash2, X } from "lucide-react";
-import { useAdjustEntryProgress, useAnimu, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useAnime";
+import { useAdjustEntryProgress, useLibrary, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useLibrary";
 import { useApplyEntrySource } from "../../hooks/useSources";
 import { useEntryEditor } from "../../hooks/useEntryEditor";
 import { resolveEntry, type Entry } from "../../types/entry";
 import type { Section } from "../../types/section";
-import type { Status } from "../../types/status";
-import { STATUS_LABELS } from "../../types/status";
+import { STATUS_COLORS, STATUS_LABELS } from "../../types/status";
 import { MEDIA_ICONS, MEDIA_TYPE_LABELS } from "../../types/mediaType";
-import { EpisodeStepper } from "../layout/entry/EpisodeStepper";
+import { PageStepper } from "../layout/entry/PageStepper";
 import { MediaTypeMenu } from "../layout/entry/MediaTypeMenu";
 import { StatusMenu } from "../layout/entry/StatusMenu";
 import { MoveMenu } from "../layout/entry/MoveMenu";
@@ -29,12 +28,11 @@ import {
 	EditPanel,
 	EditRow,
 	EditToggleButton,
-	EpisodeRow,
-	EpisodeSep,
+	PageRow,
+	PageSep,
 	FieldLabel,
-	FranchiseLine,
+	SeriesLine,
 	Input,
-	JpTitle,
 	MetaCol,
 	NoteDisplay,
 	NoteEdit,
@@ -63,15 +61,6 @@ import {
 	Top,
 } from "./EntryDetailBody.styles";
 
-const STATUS_COLORS: Record<Status, string> = {
-	unsorted: "#9ca3af",
-	backlog: "#fbbf24",
-	watching: "#378ADD",
-	on_hold: "#c084fc",
-	watched: "#5DCAA5",
-	dropped: "#f87171",
-};
-
 const formatAddedDate = (ms: number) => new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 const formatDMY = (ms: number) => new Date(ms).toLocaleDateString();
 const formatLongDate = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -85,7 +74,7 @@ interface EntryDetailBodyProps {
 }
 
 export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDetailBodyProps) => {
-	const { data: animu } = useAnimu();
+	const { data: library } = useLibrary();
 	const { mutate: moveEntry } = useMoveEntryToSection();
 	const { mutate: adjustProgress } = useAdjustEntryProgress();
 	const { mutate: updateMediaType } = useUpdateEntryMediaType();
@@ -94,17 +83,17 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 	const [pickingSource, setPickingSource] = useState(false);
 	const [lightboxOpen, setLightboxOpen] = useState(false);
 
-	const currentFranchiseTitle = animu ? (Object.values(animu.franchises).find((f) => f.entryIds.includes(entry.id))?.title ?? null) : null;
+	const currentSeriesTitle = library ? (Object.values(library.series).find((s) => s.entryIds.includes(entry.id))?.title ?? null) : null;
 
-	const editor = useEntryEditor(entry, currentFranchiseTitle);
+	const editor = useEntryEditor(entry, currentSeriesTitle);
 
-	const { displayTitle, displayCover, displayTotalEpisodes: total } = resolveEntry(entry);
+	const { displayTitle, displayCover, displayTotalPages: total } = resolveEntry(entry);
 	const statusColor = STATUS_COLORS[entry.status];
 	const Icon = MEDIA_ICONS[entry.mediaType];
-	const year = entry.source?.airedFrom != null ? new Date(entry.source.airedFrom).getFullYear() : null;
+	const year = entry.source?.publishedDate != null ? new Date(entry.source.publishedDate).getFullYear() : null;
 	const current = entry.progress ?? 0;
 	const percent = total ? Math.min(100, (current / total) * 100) : 0;
-	const altTitle = entry.source?.englishTitle && entry.source.englishTitle !== displayTitle ? entry.source.englishTitle : null;
+	const altTitle = entry.source?.title && entry.source.title !== displayTitle ? entry.source.title : null;
 
 	return (
 		<>
@@ -122,18 +111,17 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 
 					<Title $large={large}>{displayTitle}</Title>
 
-					{currentFranchiseTitle && (
-						<FranchiseLine $large={large}>
-							<FolderOpen size={13} /> {currentFranchiseTitle}
-						</FranchiseLine>
+					{currentSeriesTitle && (
+						<SeriesLine $large={large}>
+							<FolderOpen size={13} /> {currentSeriesTitle}
+						</SeriesLine>
 					)}
 
 					<AddedDate $large={large}>Added {formatAddedDate(entry.timestamps.added)}</AddedDate>
 
-					{entry.source?.airedFrom != null && <ReleaseDate $large={large}>Released: {formatLongDate(entry.source.airedFrom)}</ReleaseDate>}
+					{entry.source?.publishedDate != null && <ReleaseDate $large={large}>Published: {formatLongDate(entry.source.publishedDate)}</ReleaseDate>}
 
 					{altTitle && <AltTitle $large={large}>{altTitle}</AltTitle>}
-					{entry.source?.japaneseTitle && <JpTitle $large={large}>{entry.source.japaneseTitle}</JpTitle>}
 
 					{total != null && (
 						<ProgressWrap>
@@ -156,11 +144,11 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 						</TagRow>
 					)}
 
-					{entry.source?.genres && entry.source.genres.length > 0 && (
+					{entry.source?.subjects && entry.source.subjects.length > 0 && (
 						<TagRow>
-							{entry.source.genres.map((g) => (
-								<Tag key={g} $color="var(--color-purple)" $bg="var(--color-purple-dim)" $large={large}>
-									{g}
+							{entry.source.subjects.map((s) => (
+								<Tag key={s} $color="var(--color-purple)" $bg="var(--color-purple-dim)" $large={large}>
+									{s}
 								</Tag>
 							))}
 						</TagRow>
@@ -192,7 +180,7 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 							</StatValue>
 						</StatBox>
 						<StatBox $large={large}>
-							<StatLabel $large={large}>Episodes</StatLabel>
+							<StatLabel $large={large}>Pages</StatLabel>
 							<StatValue $large={large}>
 								{current} / {total ?? "?"}
 							</StatValue>
@@ -214,9 +202,9 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 							</StatValue>
 						</StatBox>
 						<StatBox $span2={!large} $large={large}>
-							<StatLabel $large={large}>Studio</StatLabel>
-							<StatValue $muted={!entry.source?.studios[0]} $large={large}>
-								{entry.source?.studios[0] ?? "—"}
+							<StatLabel $large={large}>Author</StatLabel>
+							<StatValue $muted={entry.author.length === 0} $large={large}>
+								{entry.author.length > 0 ? entry.author.join(", ") : "—"}
 							</StatValue>
 						</StatBox>
 					</StatGrid>
@@ -272,8 +260,19 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 					</EditRow>
 
 					<EditRow>
-						<EditLabel $large={large}>Episode Progress</EditLabel>
-						<EpisodeRow>
+						<EditLabel $large={large}>Author</EditLabel>
+						<Input
+							$large={large}
+							type="text"
+							value={editor.authorInput}
+							onChange={(e) => editor.setAuthorInput(e.target.value)}
+							placeholder="e.g. Brandon Sanderson, ..."
+						/>
+					</EditRow>
+
+					<EditRow>
+						<EditLabel $large={large}>Page Progress</EditLabel>
+						<PageRow>
 							<Input
 								$large={large}
 								type="number"
@@ -282,16 +281,16 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 								onChange={(e) => editor.setProgressInput(e.target.value)}
 								placeholder="Current"
 							/>
-							<EpisodeSep>/</EpisodeSep>
+							<PageSep>/</PageSep>
 							<Input
 								$large={large}
 								type="number"
 								min={0}
-								value={editor.totalEpisodesInput}
-								onChange={(e) => editor.setTotalEpisodesInput(e.target.value)}
-								placeholder={entry.source?.totalEpisodes != null ? String(entry.source.totalEpisodes) : "Total"}
+								value={editor.totalPagesInput}
+								onChange={(e) => editor.setTotalPagesInput(e.target.value)}
+								placeholder={entry.source?.pageCount != null ? String(entry.source.pageCount) : "Total"}
 							/>
-						</EpisodeRow>
+						</PageRow>
 					</EditRow>
 
 					<EditRow>
@@ -321,13 +320,13 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 					</EditRow>
 
 					<EditRow>
-						<EditLabel $large={large}>Franchise / Series Group</EditLabel>
+						<EditLabel $large={large}>Series</EditLabel>
 						<Input
 							$large={large}
 							type="text"
-							value={editor.franchiseInput}
-							onChange={(e) => editor.setFranchiseInput(e.target.value)}
-							placeholder="e.g. Fate, Monogatari, Initial D..."
+							value={editor.seriesInput}
+							onChange={(e) => editor.setSeriesInput(e.target.value)}
+							placeholder="e.g. The Wheel of Time, ..."
 						/>
 					</EditRow>
 
@@ -377,7 +376,7 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 			)}
 
 			<ActionsRow $large={large}>
-				<EpisodeStepper current={current} total={total ?? undefined} onChange={(delta) => adjustProgress({ entry, delta })} />
+				<PageStepper current={current} total={total ?? undefined} onChange={(delta) => adjustProgress({ entry, delta })} />
 				<MediaTypeMenu mediaType={entry.mediaType} onChange={(mediaType) => updateMediaType({ entry, mediaType })} />
 				<StatusMenu status={entry.status} onChange={(status) => updateStatus({ entry, status })} />
 				<MoveMenu sections={sections} entryId={entry.id} onMove={(sectionId) => moveEntry({ entryId: entry.id, targetSectionId: sectionId, sections })} />

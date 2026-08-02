@@ -6,8 +6,8 @@ import { MEDIA_ICONS } from "../../types/mediaType";
 import type { Status } from "../../types/status";
 import { STATUS_LABELS } from "../../types/status";
 import { EntryCover } from "../layout/entry/EntryCover";
-import { EpisodeProgress } from "../layout/entry/EpisodeProgress";
-import { EpisodeStepper } from "../layout/entry/EpisodeStepper";
+import { PageProgress } from "../layout/entry/PageProgress";
+import { PageStepper } from "../layout/entry/PageStepper";
 import { MoveMenu } from "../layout/entry/MoveMenu";
 import { MediaTypeMenu } from "../layout/entry/MediaTypeMenu";
 import { StatusMenu } from "../layout/entry/StatusMenu";
@@ -17,17 +17,17 @@ import { EntryText } from "../layout/entry/EntryText";
 import { EntryPill } from "../layout/entry/EntryPill";
 import { Actions, Card, Field, FieldLabel, Info, Row } from "./EntryDetailItem.styles";
 import React from "react";
-import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useAnime";
+import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useLibrary";
 import { useOpenMenuTracker } from "../../hooks/useOpenMenuTracker";
 import { useEntryPanel } from "../../context/EntryPanelContext";
 
 const STATUS_COLORS: Record<Status, [string, string, string]> = {
-	unsorted: ["#9ca3af", "rgba(55,65,81,0.4)", "#374151"],
-	backlog: ["#fbbf24", "rgba(120,53,15,0.4)", "#92400e"],
-	watching: ["#378ADD", "rgba(30,58,138,0.4)", "#1e40af"],
-	on_hold: ["#c084fc", "rgba(88,28,135,0.4)", "#6b21a8"],
-	watched: ["#5DCAA5", "rgba(19,78,74,0.4)", "#115e59"],
-	dropped: ["#f87171", "rgba(127,29,29,0.4)", "#991b1b"],
+	unsorted: ["#8a7d6b", "rgba(90,80,64,0.35)", "#5a5040"],
+	backlog: ["#a8925c", "rgba(120,100,60,0.35)", "#7a6640"],
+	reading: ["#c17a3e", "rgba(120,70,30,0.35)", "#8a5426"],
+	on_hold: ["#7d6a8c", "rgba(80,65,95,0.35)", "#5c4a68"],
+	read: ["#4f7d5c", "rgba(40,70,45,0.35)", "#345940"],
+	dropped: ["#a13f3f", "rgba(100,40,40,0.35)", "#7a2e2e"],
 };
 
 interface EntryDetailItemProps {
@@ -38,7 +38,7 @@ interface EntryDetailItemProps {
 
 export const EntryDetailItem = React.memo(({ entry, order, sections }: EntryDetailItemProps) => {
 	const Icon = MEDIA_ICONS[entry.mediaType];
-	const { displayTitle, displayCover, displayTotalEpisodes: total } = resolveEntry(entry);
+	const { displayTitle, displayCover, displayTotalPages: total } = resolveEntry(entry);
 	const [statusColor, statusBg, statusBorder] = STATUS_COLORS[entry.status];
 	const { mutate: adjustProgress } = useAdjustEntryProgress();
 	const { mutate: moveEntry } = useMoveEntryToSection();
@@ -46,6 +46,8 @@ export const EntryDetailItem = React.memo(({ entry, order, sections }: EntryDeta
 	const { mutate: updateStatus } = useUpdateEntryStatus();
 	const { anyOpen: menuOpen, setMenuOpen } = useOpenMenuTracker();
 	const { openPanel } = useEntryPanel();
+
+	const altTitle = entry.source?.title && entry.source.title !== displayTitle ? entry.source.title : undefined;
 
 	return (
 		<Card>
@@ -58,17 +60,12 @@ export const EntryDetailItem = React.memo(({ entry, order, sections }: EntryDeta
 					</EntryPill>
 				</div>
 
-				<EntryTitle
-					onClick={() => openPanel(entry.id)}
-					title={`${displayTitle} (${entry.mediaType.toUpperCase()})`}
-					subtitle={entry.source?.japaneseTitle}
-					englishSubtitle={entry.source?.englishTitle}
-				/>
+				<EntryTitle onClick={() => openPanel(entry.id)} title={`${displayTitle} (${entry.mediaType.toUpperCase()})`} subtitle={altTitle} />
 
 				<Row>
 					<EntryText $muted>Added: {new Date(entry.timestamps.added).toLocaleDateString()}</EntryText>
-					{entry.source?.airedFrom != null && <EntryText $muted>Released: {new Date(entry.source.airedFrom).toLocaleDateString()}</EntryText>}
-					<div>{total != null && <EpisodeProgress current={entry.progress ?? 0} total={total} color={statusColor} />}</div>
+					{entry.source?.publishedDate != null && <EntryText $muted>Published: {new Date(entry.source.publishedDate).toLocaleDateString()}</EntryText>}
+					<div>{total != null && <PageProgress current={entry.progress ?? 0} total={total} color={statusColor} />}</div>
 				</Row>
 
 				<Row>
@@ -80,8 +77,8 @@ export const EntryDetailItem = React.memo(({ entry, order, sections }: EntryDeta
 						</EntryPill>
 					)}
 					{entry.source?.communityRating != null && (
-						<EntryPill color="#fbbf24" bg="rgba(120,53,15,0.4)" border="#78350f">
-							<Star size={11} fill="#fbbf24" />
+						<EntryPill color="var(--color-gold)" bg="var(--color-gold-dim)" border="#a3841f">
+							<Star size={11} fill="var(--color-gold)" />
 							{entry.source.communityRating}
 						</EntryPill>
 					)}
@@ -89,11 +86,11 @@ export const EntryDetailItem = React.memo(({ entry, order, sections }: EntryDeta
 						<Icon size={12} />
 						{entry.mediaType.toUpperCase()}
 					</EntryPill>
-					{total != null && <EntryPill>{total} ep</EntryPill>}
-					{entry.source?.studios[0] && <EntryPill>{entry.source.studios[0]}</EntryPill>}
-					{entry.source?.genres.map((g) => (
-						<EntryPill key={g} color="#d8b4fe" bg="rgba(88,28,135,0.3)" border="#581c87">
-							{g}
+					{total != null && <EntryPill>{total} pages</EntryPill>}
+					{entry.author[0] && <EntryPill>{entry.author[0]}</EntryPill>}
+					{entry.source?.subjects.map((s) => (
+						<EntryPill key={s} color="#c9b8d1" bg="var(--color-purple-dim)" border="#5c4a68">
+							{s}
 						</EntryPill>
 					))}
 				</Row>
@@ -112,7 +109,7 @@ export const EntryDetailItem = React.memo(({ entry, order, sections }: EntryDeta
 				)}
 
 				<Actions $forceOpen={menuOpen}>
-					<EpisodeStepper current={entry.progress ?? 0} total={total ?? undefined} onChange={(delta) => adjustProgress({ entry, delta })} />
+					<PageStepper current={entry.progress ?? 0} total={total ?? undefined} onChange={(delta) => adjustProgress({ entry, delta })} />
 					<MediaTypeMenu mediaType={entry.mediaType} onChange={(mediaType) => updateMediaType({ entry, mediaType })} onOpenChange={(open) => setMenuOpen("mediaType", open)} />
 					<StatusMenu status={entry.status} onChange={(status) => updateStatus({ entry, status })} onOpenChange={(open) => setMenuOpen("status", open)} />
 					<MoveMenu
@@ -121,7 +118,7 @@ export const EntryDetailItem = React.memo(({ entry, order, sections }: EntryDeta
 						onMove={(sectionId) => moveEntry({ entryId: entry.id, targetSectionId: sectionId, sections })}
 						onOpenChange={(open) => setMenuOpen("move", open)}
 					/>
-					<OpenButton to={`/anime/${entry.id}`} />
+					<OpenButton to={`/books/${entry.id}`} />
 				</Actions>
 			</Info>
 		</Card>

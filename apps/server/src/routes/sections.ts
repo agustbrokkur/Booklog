@@ -3,15 +3,15 @@ import type { CreateSection, ManualSection, Section, SectionEntries, SmartSectio
 import { isValidId, isValidIdArray, validateCreateSection, validateSectionEntries, validateUpdateSection } from "../utils/validators.ts";
 import { asSectionId, newSectionId } from "../models/ids.ts";
 import { handleError } from "../utils/errorUtils.ts";
-import { readAnimuData, writeAnimuData } from "../utils/fileUtils.ts";
+import { readLibraryData, writeLibraryData } from "../utils/fileUtils.ts";
 
 const sectionRouter = Router();
 
-// GET /api/animu/sections
+// GET /api/library/sections
 // list all sections
 sectionRouter.get("/", (_: Request, res: Response) => {
     try {
-        const data = readAnimuData();
+        const data = readLibraryData();
         const sections = Object.values(data.sections);
 
         res.status(200).json(sections);
@@ -20,7 +20,7 @@ sectionRouter.get("/", (_: Request, res: Response) => {
     }
 });
 
-// POST /api/animu/sections
+// POST /api/library/sections
 // create section
 sectionRouter.post("/", (req: Request<any, any, CreateSection>, res: Response) => {
     try {
@@ -32,7 +32,7 @@ sectionRouter.post("/", (req: Request<any, any, CreateSection>, res: Response) =
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         if (Object.values(data.sections).some(section => section.label === createdSection.label)) {
             return res.status(400).json({
                 message: `Section "${createdSection.label}" already exists`
@@ -64,7 +64,7 @@ sectionRouter.post("/", (req: Request<any, any, CreateSection>, res: Response) =
             } satisfies ManualSection;
 
         data.sections[newId] = newSection;
-        writeAnimuData(data);
+        writeLibraryData(data);
 
         res.status(201).json({
             message: `Section ${newSection.label} created`,
@@ -75,7 +75,7 @@ sectionRouter.post("/", (req: Request<any, any, CreateSection>, res: Response) =
     }
 });
 
-// Get /api/animu/sections/:id
+// Get /api/library/sections/:id
 // Get section
 sectionRouter.get("/:id", (req: Request<{ id: string }>, res: Response) => {
     try {
@@ -86,7 +86,7 @@ sectionRouter.get("/:id", (req: Request<{ id: string }>, res: Response) => {
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const section = data.sections[asSectionId(id)];
 
         if (!section) {
@@ -101,7 +101,7 @@ sectionRouter.get("/:id", (req: Request<{ id: string }>, res: Response) => {
     }
 });
 
-// PUT /api/animu/sections/reorder
+// PUT /api/library/sections/reorder
 // Reassigns every section's `order` to its index in `sectionIds` — registered before `/:id` so it isn't
 // swallowed by that dynamic route.
 sectionRouter.put("/reorder", (req: Request<any, any, { sectionIds: string[] }>, res: Response) => {
@@ -113,7 +113,7 @@ sectionRouter.put("/reorder", (req: Request<any, any, { sectionIds: string[] }>,
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const existingIds = Object.keys(data.sections);
 
         if (sectionIds.length !== existingIds.length || !existingIds.every(id => sectionIds.includes(id))) {
@@ -125,7 +125,7 @@ sectionRouter.put("/reorder", (req: Request<any, any, { sectionIds: string[] }>,
         sectionIds.forEach((id, index) => {
             data.sections[asSectionId(id)].order = index;
         });
-        writeAnimuData(data);
+        writeLibraryData(data);
 
         res.status(200).json(sectionIds);
     } catch (error: unknown) {
@@ -133,7 +133,7 @@ sectionRouter.put("/reorder", (req: Request<any, any, { sectionIds: string[] }>,
     }
 });
 
-// PUT /api/animu/sections/:id
+// PUT /api/library/sections/:id
 // Update section label
 sectionRouter.put("/:id", (req: Request<{ id: string }, any, { label: string; group: Section["group"] }>, res: Response) => {
     try {
@@ -152,7 +152,7 @@ sectionRouter.put("/:id", (req: Request<{ id: string }, any, { label: string; gr
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const existingSection = data.sections[asSectionId(id)];
 
         if (!existingSection) {
@@ -172,7 +172,7 @@ sectionRouter.put("/:id", (req: Request<{ id: string }, any, { label: string; gr
 
         existingSection.label = newSectionName;
         existingSection.group = updatedSection.group;
-        writeAnimuData(data);
+        writeLibraryData(data);
 
         const returnMessage = oldSectionName === newSectionName
             ? `Updated section ${newSectionName}`
@@ -187,7 +187,7 @@ sectionRouter.put("/:id", (req: Request<{ id: string }, any, { label: string; gr
     }
 });
 
-// DELETE /api/animu/sections/:id
+// DELETE /api/library/sections/:id
 // Delete section
 sectionRouter.delete("/:id", (req: Request<{ id: string }>, res: Response) => {
     try {
@@ -198,7 +198,7 @@ sectionRouter.delete("/:id", (req: Request<{ id: string }>, res: Response) => {
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const existingSection = data.sections[asSectionId(id)];
 
         if (!existingSection) {
@@ -208,7 +208,7 @@ sectionRouter.delete("/:id", (req: Request<{ id: string }>, res: Response) => {
         }
 
         delete data.sections[asSectionId(id)];
-        writeAnimuData(data);
+        writeLibraryData(data);
 
         res.status(200).json({
             message: `Section "${existingSection.label}" (${existingSection.id}) was deleted`,
@@ -219,7 +219,7 @@ sectionRouter.delete("/:id", (req: Request<{ id: string }>, res: Response) => {
     }
 });
 
-// PUT /api/animu/sections/:id/entries
+// PUT /api/library/sections/:id/entries
 // add entry to section
 sectionRouter.put("/:id/entries", (req: Request<{ id: string }, any, SectionEntries>, res: Response) => {
     try {
@@ -238,7 +238,7 @@ sectionRouter.put("/:id/entries", (req: Request<{ id: string }, any, SectionEntr
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const existingSection = data.sections[asSectionId(id)];
 
         if (!existingSection) {
@@ -253,7 +253,7 @@ sectionRouter.put("/:id/entries", (req: Request<{ id: string }, any, SectionEntr
         }
 
         existingSection.entryIds = [...new Set(sectionEntries.entryIds)];
-        writeAnimuData(data);
+        writeLibraryData(data);
 
         res.status(200).json(existingSection.entryIds);
     } catch (error: unknown) {

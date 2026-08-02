@@ -20,7 +20,7 @@ interface EntryPillProps {
 	border?: string;
 }
 
-export const EntryPill = ({ children, color = "#d1d5db", bg = "#242428", border = "#2a2a2e" }: EntryPillProps) => (
+export const EntryPill = ({ children, color = "var(--text)", bg = "var(--bg-4)", border = "var(--border)" }: EntryPillProps) => (
 	<Wrap $color={color} $bg={bg} $border={border}>
 		{children}
 	</Wrap>

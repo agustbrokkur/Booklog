@@ -25,14 +25,14 @@ export function applyEntryFilters(entries: Entry[], filters: EntryFilters): Entr
 		if (filters.mediaTypes.length > 0 && !filters.mediaTypes.includes(entry.mediaType)) return false;
 		if (filters.statuses.length > 0 && !filters.statuses.includes(entry.status)) return false;
 		if (filters.favoriteOnly && !entry.favorite) return false;
-		if (filters.genres.length > 0 && !filters.genres.some((g) => entry.source?.genres.includes(g))) return false;
-		if (filters.studios.length > 0 && !filters.studios.some((s) => entry.source?.studios.includes(s))) return false;
+		if (filters.subjects.length > 0 && !filters.subjects.some((s) => entry.source?.subjects.includes(s))) return false;
+		if (filters.authors.length > 0 && !filters.authors.some((a) => entry.author?.includes(a))) return false;
 		if (filters.tags.length > 0 && !filters.tags.some((t) => entry.tags?.includes(t))) return false;
 
-		if (!inRange(resolveEntry(entry).displayTotalEpisodes, filters.episodeRange)) return false;
+		if (!inRange(resolveEntry(entry).displayTotalPages, filters.pageRange)) return false;
 		if (!inRange(entry.score, filters.scoreRange)) return false;
 
-		if (!inDateRange(entry.source?.airedFrom ?? null, filters.airedRange)) return false;
+		if (!inDateRange(entry.source?.publishedDate ?? null, filters.publishedRange)) return false;
 		if (!inDateRange(entry.timestamps.lastStarted, filters.startedRange)) return false;
 		if (!inDateRange(entry.timestamps.lastFinished, filters.finishedRange)) return false;
 		if (!inDateRange(entry.timestamps.lastDropped, filters.droppedRange)) return false;

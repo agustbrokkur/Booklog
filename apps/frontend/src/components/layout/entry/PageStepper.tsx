@@ -41,14 +41,14 @@ const Count = styled.span`
 	text-align: center;
 `;
 
-interface EpisodeStepperProps {
+interface PageStepperProps {
 	current: number;
 	total?: number;
 	onChange?: (delta: number) => void;
 	transparent?: boolean;
 }
 
-export const EpisodeStepper = ({ current, total, onChange, transparent }: EpisodeStepperProps) => (
+export const PageStepper = ({ current, total, onChange, transparent }: PageStepperProps) => (
 	<Wrap $transparent={transparent}>
 		<Btn onClick={() => onChange?.(-1)}>
 			<Minus size={13} />

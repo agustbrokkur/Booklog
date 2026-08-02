@@ -1,20 +1,20 @@
-import type { Animu } from "../types/animu";
+import type { Library } from "../types/library";
 import type { UpdateEntry } from "../types/entry";
 import type { CreateSection, UpdateSection } from "../types/section";
-import type { UpdateFranchise } from "../types/franchise";
+import type { UpdateSeries } from "../types/series";
 
 const BASE_API_URL = import.meta.env.VITE_API_URL;
 
-export const getAnimu = async (): Promise<Animu> => {
-	const res = await fetch(`${BASE_API_URL}/animu`);
+export const getLibrary = async (): Promise<Library> => {
+	const res = await fetch(`${BASE_API_URL}/library`);
 
-	if (!res.ok) throw new Error("Failed to fetch animu");
+	if (!res.ok) throw new Error("Failed to fetch library");
 
 	return res.json();
 };
 
 export const updateEntry = async (id: string, entry: UpdateEntry): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/entries/${id}`, {
+	const res = await fetch(`${BASE_API_URL}/library/entries/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(entry),
@@ -24,25 +24,25 @@ export const updateEntry = async (id: string, entry: UpdateEntry): Promise<void>
 };
 
 export const deleteEntry = async (id: string): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/entries/${id}`, {
+	const res = await fetch(`${BASE_API_URL}/library/entries/${id}`, {
 		method: "DELETE",
 	});
 
 	if (!res.ok) throw new Error("Failed to delete entry");
 };
 
-export const updateEntryFranchise = async (id: string, title: string | null): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/entries/${id}/franchise`, {
+export const updateEntrySeries = async (id: string, title: string | null): Promise<void> => {
+	const res = await fetch(`${BASE_API_URL}/library/entries/${id}/series`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ title }),
 	});
 
-	if (!res.ok) throw new Error("Failed to update entry franchise");
+	if (!res.ok) throw new Error("Failed to update entry series");
 };
 
 export const updateSectionEntries = async (sectionId: string, entryIds: string[]): Promise<string[]> => {
-	const res = await fetch(`${BASE_API_URL}/animu/sections/${sectionId}/entries`, {
+	const res = await fetch(`${BASE_API_URL}/library/sections/${sectionId}/entries`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ entryIds }),
@@ -54,7 +54,7 @@ export const updateSectionEntries = async (sectionId: string, entryIds: string[]
 };
 
 export const createSection = async (section: CreateSection): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/sections`, {
+	const res = await fetch(`${BASE_API_URL}/library/sections`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(section),
@@ -64,7 +64,7 @@ export const createSection = async (section: CreateSection): Promise<void> => {
 };
 
 export const updateSection = async (id: string, section: UpdateSection): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/sections/${id}`, {
+	const res = await fetch(`${BASE_API_URL}/library/sections/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(section),
@@ -74,7 +74,7 @@ export const updateSection = async (id: string, section: UpdateSection): Promise
 };
 
 export const deleteSection = async (id: string): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/sections/${id}`, {
+	const res = await fetch(`${BASE_API_URL}/library/sections/${id}`, {
 		method: "DELETE",
 	});
 
@@ -82,7 +82,7 @@ export const deleteSection = async (id: string): Promise<void> => {
 };
 
 export const reorderSections = async (sectionIds: string[]): Promise<string[]> => {
-	const res = await fetch(`${BASE_API_URL}/animu/sections/reorder`, {
+	const res = await fetch(`${BASE_API_URL}/library/sections/reorder`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ sectionIds }),
@@ -93,32 +93,32 @@ export const reorderSections = async (sectionIds: string[]): Promise<string[]> =
 	return res.json();
 };
 
-export const updateFranchise = async (id: string, franchise: UpdateFranchise): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/franchises/${id}`, {
+export const updateSeries = async (id: string, series: UpdateSeries): Promise<void> => {
+	const res = await fetch(`${BASE_API_URL}/library/series/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(franchise),
+		body: JSON.stringify(series),
 	});
 
-	if (!res.ok) throw new Error("Failed to update franchise");
+	if (!res.ok) throw new Error("Failed to update series");
 };
 
-export const deleteFranchise = async (id: string): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/franchises/${id}`, {
+export const deleteSeries = async (id: string): Promise<void> => {
+	const res = await fetch(`${BASE_API_URL}/library/series/${id}`, {
 		method: "DELETE",
 	});
 
-	if (!res.ok) throw new Error("Failed to delete franchise");
+	if (!res.ok) throw new Error("Failed to delete series");
 };
 
-export const updateFranchiseEntries = async (franchiseId: string, entryIds: string[]): Promise<string[]> => {
-	const res = await fetch(`${BASE_API_URL}/animu/franchises/${franchiseId}/entries`, {
+export const updateSeriesEntries = async (seriesId: string, entryIds: string[]): Promise<string[]> => {
+	const res = await fetch(`${BASE_API_URL}/library/series/${seriesId}/entries`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ entryIds }),
 	});
 
-	if (!res.ok) throw new Error("Failed to update franchise entries");
+	if (!res.ok) throw new Error("Failed to update series entries");
 
 	return res.json();
 };

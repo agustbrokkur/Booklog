@@ -31,6 +31,6 @@ interface EntryCoverCompactProps {
 export const EntryCoverCompact = ({ src, onClick, favorite }: EntryCoverCompactProps) => (
 	<Wrap onClick={onClick} className="cover">
 		<Img src={src} loading="lazy" decoding="async" />
-		{favorite && <Star size={11} fill="#fbbf24" color="#fbbf24" style={{ position: "absolute", top: 2, right: 2 }} />}
+		{favorite && <Star size={11} fill="var(--color-gold)" color="var(--color-gold)" style={{ position: "absolute", top: 2, right: 2 }} />}
 	</Wrap>
 );

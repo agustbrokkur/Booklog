@@ -6,8 +6,8 @@ import { SectionView } from "./pages/SectionPage";
 import { EntryView } from "./pages/EntryPage";
 import { EntriesIndexView } from "./pages/EntryIndexPage";
 import { SectionsIndexView } from "./pages/SectionIndexPage";
-import { FranchiseIndexView } from "./pages/FranchiseIndexPage";
-import { FranchiseView } from "./pages/FranchisePage";
+import { SeriesIndexView } from "./pages/SeriesIndexPage";
+import { SeriesView } from "./pages/SeriesPage";
 import { SearchView } from "./pages/SearchPage";
 import { StatisticsView } from "./pages/StatisticsPage";
 import { SourceManagerView } from "./pages/SourceManagerPage";
@@ -23,11 +23,11 @@ function App() {
 				<Route path="/sections" element={<SectionsIndexView />} />
 				<Route path="/sections/:sectionId" element={<SectionView />} />
 
-				<Route path="/anime" element={<EntriesIndexView />} />
-				<Route path="/anime/:animeId" element={<EntryView />} />
+				<Route path="/books" element={<EntriesIndexView />} />
+				<Route path="/books/:bookId" element={<EntryView />} />
 
-				<Route path="/franchises" element={<FranchiseIndexView />} />
-				<Route path="/franchises/:franchiseId" element={<FranchiseView />} />
+				<Route path="/series" element={<SeriesIndexView />} />
+				<Route path="/series/:seriesId" element={<SeriesView />} />
 
 				<Route path="/search" element={<SearchView />} />
 				<Route path="/statistics" element={<StatisticsView />} />

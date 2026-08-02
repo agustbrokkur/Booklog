@@ -23,7 +23,7 @@ export const updateSettings = async (settings: Settings): Promise<Settings> => {
 };
 
 export const getBackups = async (): Promise<Backup[]> => {
-	const res = await fetch(`${BASE_API_URL}/animu/backups`);
+	const res = await fetch(`${BASE_API_URL}/library/backups`);
 
 	if (!res.ok) throw new Error("Failed to fetch backups");
 
@@ -31,19 +31,19 @@ export const getBackups = async (): Promise<Backup[]> => {
 };
 
 export const createBackup = async (): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/backups`, { method: "POST" });
+	const res = await fetch(`${BASE_API_URL}/library/backups`, { method: "POST" });
 
 	if (!res.ok) throw new Error("Failed to create backup");
 };
 
 export const restoreBackup = async (filename: string): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/backups/${filename}/restore`, { method: "POST" });
+	const res = await fetch(`${BASE_API_URL}/library/backups/${filename}/restore`, { method: "POST" });
 
 	if (!res.ok) throw new Error("Failed to restore backup");
 };
 
 export const exportLog = async (): Promise<string> => {
-	const res = await fetch(`${BASE_API_URL}/animu/export`);
+	const res = await fetch(`${BASE_API_URL}/library/export`);
 
 	if (!res.ok) throw new Error("Failed to export library");
 
@@ -51,7 +51,7 @@ export const exportLog = async (): Promise<string> => {
 };
 
 export const previewImport = async (text: string): Promise<ImportRow[]> => {
-	const res = await fetch(`${BASE_API_URL}/animu/import/preview`, {
+	const res = await fetch(`${BASE_API_URL}/library/import/preview`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ text }),
@@ -63,7 +63,7 @@ export const previewImport = async (text: string): Promise<ImportRow[]> => {
 };
 
 export const commitImport = async (rows: ImportRow[]): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/import/commit`, {
+	const res = await fetch(`${BASE_API_URL}/library/import/commit`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(rows),

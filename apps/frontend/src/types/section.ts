@@ -6,14 +6,14 @@ export type SmartSectionFilter = {
 	status?: Status[];
 	mediaType?: MediaType[];
 	favorite?: boolean;
-	genres?: string[];
-	studios?: string[];
-	airedFrom?: number;
-	airedTo?: number;
+	subjects?: string[];
+	authors?: string[];
+	publishedFrom?: number;
+	publishedTo?: number;
 	unsectioned?: boolean;
 };
 
-export type SmartSectionSortKey = "title" | "score" | "communityRating" | "added" | "lastStarted" | "lastFinished" | "finishedCount" | "airedFrom" | "progress";
+export type SmartSectionSortKey = "title" | "score" | "communityRating" | "added" | "lastStarted" | "lastFinished" | "finishedCount" | "publishedDate" | "progress";
 export type SmartSectionSort = { key: SmartSectionSortKey; direction: "asc" | "desc" };
 
 type SectionBase = {

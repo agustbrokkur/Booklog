@@ -1,19 +1,10 @@
 # Schemas
 
-## animu.json
+## library.json
 ```json
 {
     "Section Name": {
 
-    }
-}
-```
-
-## jikan-cache.json
-```json
-{
-    "Section Name": {
-        
     }
 }
 ```

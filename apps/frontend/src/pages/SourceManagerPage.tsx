@@ -3,7 +3,7 @@ import styled, { css, keyframes } from "styled-components";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, ChevronDown, RefreshCw, Satellite } from "lucide-react";
-import { useAnimu } from "../hooks/useAnime";
+import { useLibrary } from "../hooks/useLibrary";
 import { useApplyEntrySource, useBatchJob, useCancelBatchJob, useStartBatchFetch } from "../hooks/useSources";
 import { needsSourceFetch, resolveEntry, type Entry } from "../types/entry";
 import { MEDIA_ICONS, MEDIA_TYPE_LABELS } from "../types/mediaType";
@@ -128,9 +128,9 @@ const LostNotice = styled.div`
 	gap: 12px;
 	padding: 8px 24px;
 	font-size: 12px;
-	color: #f87171;
-	background: rgba(248, 113, 113, 0.1);
-	border-bottom: 1px solid rgba(248, 113, 113, 0.3);
+	color: var(--color-red);
+	background: var(--color-red-dim);
+	border-bottom: 1px solid rgba(161, 63, 63, 0.3);
 `;
 
 const LostNoticeDismiss = styled.button`
@@ -198,7 +198,7 @@ const Empty = styled.div`
 	font-size: 14px;
 `;
 
-// ── Group-type block (e.g. "In Progress", "Watched") — the sidebar's own grouping ──
+// ── Group-type block (e.g. "In Progress", "Read") — the sidebar's own grouping ──
 
 const GroupBlock = styled.div`
 	display: flex;
@@ -252,7 +252,7 @@ const GroupBlockBody = styled.div`
 	padding-left: 22px;
 `;
 
-// ── Individual section card (e.g. "Watching", "Watched Films") ──
+// ── Individual section card (e.g. "Reading", "Read Books") ──
 
 const SectionCard = styled.div`
 	border: 1px solid var(--border);
@@ -419,20 +419,22 @@ const CardFetchButton = styled(ActionButton)`
 
 const formatDate = (ms: number) => new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
-type SourceFilter = "all" | "needs" | "anilist" | "legacy";
+type SourceFilter = "all" | "needs" | "hardcover" | "open_library" | "google_books" | "legacy";
 
 const SOURCE_FILTERS: { key: SourceFilter; label: string }[] = [
 	{ key: "all", label: "All" },
 	{ key: "needs", label: "Needs Fetch" },
-	{ key: "anilist", label: "AniList" },
-	{ key: "legacy", label: "MAL / Legacy" },
+	{ key: "hardcover", label: "Hardcover" },
+	{ key: "open_library", label: "Open Library" },
+	{ key: "google_books", label: "Google Books" },
+	{ key: "legacy", label: "Legacy" },
 ];
 
 function matchesSourceFilter(entry: Entry, filter: SourceFilter): boolean {
 	if (filter === "all") return true;
 	if (filter === "needs") return needsSourceFetch(entry);
-	if (filter === "anilist") return entry.source?.provider === "anilist";
-	return entry.source?.provider === "mal" || entry.source?.provider === "legacy";
+	if (filter === "legacy") return entry.source?.provider === "legacy";
+	return entry.source?.provider === filter;
 }
 
 type RowState = { kind: "fetching" | "queued" | SourceJobOutcome | "has-source" | "no-source"; message?: string };
@@ -456,7 +458,7 @@ const ROW_STATE_STYLE: Record<RowState["kind"], { color: string; bg: string }> =
 	queued: { color: "var(--text-dimmer)", bg: "var(--bg-4)" },
 	updated: { color: "var(--color-accent)", bg: "var(--color-accent-dim)" },
 	skipped: { color: "var(--text-dimmer)", bg: "var(--bg-4)" },
-	error: { color: "#f87171", bg: "rgba(248, 113, 113, 0.12)" },
+	error: { color: "var(--color-red)", bg: "var(--color-red-dim)" },
 	"has-source": { color: "var(--text-dim)", bg: "var(--bg-4)" },
 	"no-source": { color: "var(--text-dimmer)", bg: "var(--bg-4)" },
 };
@@ -481,10 +483,10 @@ function rowStateLabel(entry: Entry, state: RowState): string {
 }
 
 export const SourceManagerView = () => {
-	const { data: animu } = useAnimu();
-	const entries = useMemo(() => (animu ? Object.values(animu.entries) : []), [animu]);
+	const { data: library } = useLibrary();
+	const entries = useMemo(() => (library ? Object.values(library.entries) : []), [library]);
 	const entryById = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
-	const sections = useMemo(() => (animu ? sortedSections(animu.sections) : []), [animu]);
+	const sections = useMemo(() => (library ? sortedSections(library.sections) : []), [library]);
 
 	const sectionsByGroup = useMemo(() => {
 		const map = new Map<GroupType, Section[]>(GROUP_TYPES.map((gt) => [gt, []]));
@@ -526,7 +528,7 @@ export const SourceManagerView = () => {
 
 	const queryClient = useQueryClient();
 	useEffect(() => {
-		if (job && job.jobStatus !== "running") queryClient.invalidateQueries({ queryKey: ["animu"] });
+		if (job && job.jobStatus !== "running") queryClient.invalidateQueries({ queryKey: ["library"] });
 	}, [job?.jobStatus, queryClient]);
 
 	// Jobs live in server memory only — a dev-server restart (or any process restart) mid-run makes the
@@ -554,9 +556,11 @@ export const SourceManagerView = () => {
 
 	const stats = useMemo(() => {
 		const needsFetch = entries.filter(needsSourceFetch).length;
-		const anilist = entries.filter((e) => e.source?.provider === "anilist").length;
-		const legacy = entries.filter((e) => e.source?.provider === "mal" || e.source?.provider === "legacy").length;
-		return { needsFetch, anilist, legacy };
+		const hardcover = entries.filter((e) => e.source?.provider === "hardcover").length;
+		const openLibrary = entries.filter((e) => e.source?.provider === "open_library").length;
+		const googleBooks = entries.filter((e) => e.source?.provider === "google_books").length;
+		const legacy = entries.filter((e) => e.source?.provider === "legacy").length;
+		return { needsFetch, hardcover, openLibrary, googleBooks, legacy };
 	}, [entries]);
 
 	const toggleGroup = (group: GroupType) => setCollapsedGroups((prev) => ({ ...prev, [group]: !prev[group] }));
@@ -647,12 +651,20 @@ export const SourceManagerView = () => {
 					<StatLabel>Needs Fetch</StatLabel>
 				</Stat>
 				<Stat>
-					<StatValue $color="var(--color-accent)">{stats.anilist}</StatValue>
-					<StatLabel>AniList</StatLabel>
+					<StatValue $color="var(--color-purple)">{stats.hardcover}</StatValue>
+					<StatLabel>Hardcover</StatLabel>
+				</Stat>
+				<Stat>
+					<StatValue $color="var(--color-green)">{stats.openLibrary}</StatValue>
+					<StatLabel>Open Library</StatLabel>
+				</Stat>
+				<Stat>
+					<StatValue $color="var(--color-accent)">{stats.googleBooks}</StatValue>
+					<StatLabel>Google Books</StatLabel>
 				</Stat>
 				<Stat>
 					<StatValue $color="var(--color-gold)">{stats.legacy}</StatValue>
-					<StatLabel>MAL / Legacy</StatLabel>
+					<StatLabel>Legacy</StatLabel>
 				</Stat>
 				<Stat>
 					<StatValue $color="var(--color-brand)">{jobRunning ? job.total - job.processed : "—"}</StatValue>

@@ -68,7 +68,7 @@ export const Title = styled.h2<{ $large?: boolean }>`
 	word-break: break-word;
 `;
 
-export const FranchiseLine = styled.p<{ $large?: boolean }>`
+export const SeriesLine = styled.p<{ $large?: boolean }>`
 	display: flex;
 	align-items: center;
 	gap: 5px;
@@ -80,11 +80,6 @@ export const FranchiseLine = styled.p<{ $large?: boolean }>`
 export const AltTitle = styled.p<{ $large?: boolean }>`
 	font-size: ${({ $large }) => ($large ? "17px" : "14px")};
 	color: var(--text-dim);
-`;
-
-export const JpTitle = styled.p<{ $large?: boolean }>`
-	font-size: ${({ $large }) => ($large ? "15px" : "12px")};
-	color: var(--text-dimmer);
 `;
 
 export const AddedDate = styled.p<{ $large?: boolean }>`
@@ -328,13 +323,13 @@ export const Input = styled.input<{ $large?: boolean }>`
 	}
 `;
 
-export const EpisodeRow = styled.div`
+export const PageRow = styled.div`
 	display: flex;
 	align-items: center;
 	gap: 8px;
 `;
 
-export const EpisodeSep = styled.span`
+export const PageSep = styled.span`
 	color: var(--text-dimmer);
 `;
 

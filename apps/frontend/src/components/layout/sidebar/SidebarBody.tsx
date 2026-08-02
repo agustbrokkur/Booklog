@@ -2,7 +2,7 @@ import styled from "styled-components";
 import { Link, NavLink } from "react-router";
 import { useMemo } from "react";
 import { GROUP_TYPES, GROUP_ICONS, GROUP_TYPE_MAPPINGS, GROUP_COLOR_VARS, type GroupType } from "../../../types/groupType";
-import { useAnimu } from "../../../hooks/useAnime";
+import { useLibrary } from "../../../hooks/useLibrary";
 import { sectionEntryIds, sortedSections } from "../../../types/section";
 import { CircleSmallIcon, FolderCog, FolderOpen, Library, LayoutDashboard, Star } from "lucide-react";
 
@@ -54,7 +54,7 @@ const SectionLink = styled(Link)<{ $color: string }>`
 	align-items: center;
 	justify-content: space-around;
 	gap: 8px;
-	color: #d1d5db;
+	color: var(--text-dim);
 	padding: 7px 10px;
 	border-radius: 6px;
 	text-decoration: none;
@@ -64,7 +64,7 @@ const SectionLink = styled(Link)<{ $color: string }>`
 		transform 150ms;
 
 	&:hover {
-		color: white;
+		color: var(--text);
 		background: color-mix(in srgb, ${({ $color }) => $color} 25%, transparent);
 		transform: translateX(2px);
 	}
@@ -98,7 +98,7 @@ const NavItem = styled(NavLink)`
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	color: #d1d5db;
+	color: var(--text-dim);
 	font-size: 15px;
 	padding: 7px 10px;
 	border-radius: 6px;
@@ -108,7 +108,7 @@ const NavItem = styled(NavLink)`
 		color 150ms;
 
 	&:hover {
-		color: white;
+		color: var(--text);
 		background: color-mix(in srgb, var(--color-brand) 25%, transparent);
 	}
 
@@ -121,7 +121,7 @@ const NavItem = styled(NavLink)`
 const SectionCount = styled.span<{ $color: string }>`
 	font-size: 15px;
 	font-weight: 600;
-	color: #6b6b6f;
+	color: var(--text-dimmer);
 	font-variant-numeric: tabular-nums;
 	transition: color 150ms;
 	margin-left: auto;
@@ -132,18 +132,18 @@ const SectionCount = styled.span<{ $color: string }>`
 `;
 
 export const SidebarBody = () => {
-	const { data: animu, isLoading } = useAnimu();
+	const { data: library, isLoading } = useLibrary();
 
 	const grouping = useMemo<Grouping[]>(() => {
-		if (!animu) return [];
+		if (!library) return [];
 
-		return sortedSections(animu.sections).map((section) => ({
+		return sortedSections(library.sections).map((section) => ({
 			name: section.label,
 			type: section.group,
 			count: sectionEntryIds(section).length,
 			path: `/sections/${section.id}`,
 		}));
-	}, [animu, isLoading]);
+	}, [library, isLoading]);
 
 	return (
 		<Body>
@@ -152,7 +152,7 @@ export const SidebarBody = () => {
 					<LayoutDashboard size={14} />
 					<span>Dashboard</span>
 				</NavItem>
-				<NavItem to="/anime" end>
+				<NavItem to="/books" end>
 					<Library size={14} />
 					<span>Library</span>
 				</NavItem>
@@ -164,9 +164,9 @@ export const SidebarBody = () => {
 					<FolderCog size={14} />
 					<span>Sections</span>
 				</NavItem>
-				<NavItem to="/franchises" end>
+				<NavItem to="/series" end>
 					<FolderOpen size={14} />
-					<span>Franchises</span>
+					<span>Series</span>
 				</NavItem>
 			</NavGroup>
 

@@ -210,7 +210,7 @@ export const SettingsView = () => {
 		const url = URL.createObjectURL(blob);
 		const anchor = document.createElement("a");
 		anchor.href = url;
-		anchor.download = "animulog-export.txt";
+		anchor.download = "booklog-export.txt";
 		anchor.click();
 		URL.revokeObjectURL(url);
 	};
@@ -272,17 +272,67 @@ export const SettingsView = () => {
 
 				<Section>
 					<SectionTitle>Source Fetching</SectionTitle>
+					<FieldHint>
+						Hardcover goes first whenever a key is set below — best data for indie/genre fiction, but needs a key for every call. After that: without a Google key, Open
+						Library goes first (free, unlimited) and Google is the fallback; with one, that flips. Magazines always try Google first regardless.
+					</FieldHint>
 					<Row>
 						<FieldGroup>
-							<FieldLabel>AniList requests per minute</FieldLabel>
-							<FieldHint>Throttles both manual search and batch source fetching. AniList's normal limit is 90/min, currently degraded to 30/min — keep this under that.</FieldHint>
+							<FieldLabel>Hardcover API key</FieldLabel>
+							<FieldHint>Optional, but required for Hardcover to be used at all — it has no anonymous tier. Get a free token from hardcover.app account settings (API section).</FieldHint>
+						</FieldGroup>
+						<ControlRow>
+							<Input
+								type="password"
+								style={{ width: 260 }}
+								value={settings.hardcoverApiKey ?? ""}
+								onChange={(e) => applyPatch({ hardcoverApiKey: e.target.value.trim() ? e.target.value.trim() : null })}
+								placeholder="Not set"
+							/>
+						</ControlRow>
+					</Row>
+					<Row>
+						<FieldGroup>
+							<FieldLabel>Hardcover requests per minute</FieldLabel>
+							<FieldHint>Throttles both manual search and batch source fetching. Hardcover's documented hard limit is 60/min — keep this under that.</FieldHint>
 						</FieldGroup>
 						<ControlRow>
 							<IntervalInput
 								type="number"
 								min={1}
-								value={settings.anilistRequestsPerMinute}
-								onChange={(e) => applyPatch({ anilistRequestsPerMinute: Math.max(1, Number(e.target.value) || 1) })}
+								max={60}
+								value={settings.hardcoverRequestsPerMinute}
+								onChange={(e) => applyPatch({ hardcoverRequestsPerMinute: Math.max(1, Math.min(60, Number(e.target.value) || 1)) })}
+							/>
+							<FieldHint>req/min</FieldHint>
+						</ControlRow>
+					</Row>
+					<Row>
+						<FieldGroup>
+							<FieldLabel>Google Books API key</FieldLabel>
+							<FieldHint>Optional. Without one, the fallback shares Google's anonymous quota, which is easy to exhaust. Get a free key at console.cloud.google.com (enable the "Books API", then create an API key).</FieldHint>
+						</FieldGroup>
+						<ControlRow>
+							<Input
+								type="password"
+								style={{ width: 260 }}
+								value={settings.googleBooksApiKey ?? ""}
+								onChange={(e) => applyPatch({ googleBooksApiKey: e.target.value.trim() ? e.target.value.trim() : null })}
+								placeholder="Not set"
+							/>
+						</ControlRow>
+					</Row>
+					<Row>
+						<FieldGroup>
+							<FieldLabel>Google Books requests per minute</FieldLabel>
+							<FieldHint>Throttles both manual search and batch source fetching. Google's default quota is 1000/day with bursts around 100/100s — keep this well under that.</FieldHint>
+						</FieldGroup>
+						<ControlRow>
+							<IntervalInput
+								type="number"
+								min={1}
+								value={settings.googleBooksRequestsPerMinute}
+								onChange={(e) => applyPatch({ googleBooksRequestsPerMinute: Math.max(1, Number(e.target.value) || 1) })}
 							/>
 							<FieldHint>req/min</FieldHint>
 						</ControlRow>

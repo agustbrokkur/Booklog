@@ -1,36 +1,36 @@
-import type { EntryId, FranchiseId, SectionId } from "./ids.ts";
+import type { EntryId, SeriesId, SectionId } from "./ids.ts";
 import type { Entry } from "./entry.model.ts";
 import type { Section } from "./section.model.ts";
-import type { Franchise } from "./franchise.model.ts";
+import type { Series } from "./series.model.ts";
 import type { Relation, RelationKind } from "./relation.model.ts";
 
-export type GroupType = 'watching' | 'watched' | 'backlog' | 'other';
-export const GROUP_TYPES: GroupType[] = ['watching', 'watched', 'backlog', 'other'] as const;
+export type GroupType = 'reading' | 'read' | 'backlog' | 'other';
+export const GROUP_TYPES: GroupType[] = ['reading', 'read', 'backlog', 'other'] as const;
 
-export type MediaType = 'movie' | "tv" | "ova" | "special" | "other";
-export const MEDIA_TYPES: MediaType[] = ['movie', "tv", "ova", "special", "other"] as const;
+export type MediaType = 'novel' | 'novella' | 'novelette' | 'short_story' | 'anthology' | 'magazine' | 'other';
+export const MEDIA_TYPES: MediaType[] = ['novel', 'novella', 'novelette', 'short_story', 'anthology', 'magazine', 'other'] as const;
 
-// Single source of truth for watch state. GroupType stays purely presentational (sidebar grouping/colour only).
-export type Status = "unsorted" | "backlog" | "watching" | "on_hold" | "watched" | "dropped";
-export const STATUSES: Status[] = ["unsorted", "backlog", "watching", "on_hold", "watched", "dropped"] as const;
+// Single source of truth for reading state. GroupType stays purely presentational (sidebar grouping/colour only).
+export type Status = "unsorted" | "backlog" | "reading" | "on_hold" | "read" | "dropped";
+export const STATUSES: Status[] = ["unsorted", "backlog", "reading", "on_hold", "read", "dropped"] as const;
 
-export type Animu = {
+export type Library = {
     entries: Record<EntryId, Entry>;
     sections: Record<SectionId, Section>;
-    franchises: Record<FranchiseId, Franchise>;
+    series: Record<SeriesId, Series>;
     relations: Relation[];
 };
 
 export type Neighbour = { id: EntryId; kind: RelationKind; inverse: boolean };
 
-export type AnimuIndex = {
+export type LibraryIndex = {
     sectionsByEntry: Map<EntryId, SectionId[]>;
-    franchiseByEntry: Map<EntryId, FranchiseId>;
+    seriesByEntry: Map<EntryId, SeriesId>;
     neighbours: Map<EntryId, Neighbour[]>;
 };
 
 /** Derived, never persisted. Containers own ordered membership; reverse lookups are derived — never store both directions. */
-export function buildIndex(data: Animu): AnimuIndex {
+export function buildIndex(data: Library): LibraryIndex {
     const sectionsByEntry = new Map<EntryId, SectionId[]>();
     for (const section of Object.values(data.sections)) {
         if (section.kind !== "manual") continue;
@@ -41,10 +41,10 @@ export function buildIndex(data: Animu): AnimuIndex {
         }
     }
 
-    const franchiseByEntry = new Map<EntryId, FranchiseId>();
-    for (const franchise of Object.values(data.franchises)) {
-        for (const entryId of franchise.entryIds) {
-            franchiseByEntry.set(entryId, franchise.id);
+    const seriesByEntry = new Map<EntryId, SeriesId>();
+    for (const series of Object.values(data.series)) {
+        for (const entryId of series.entryIds) {
+            seriesByEntry.set(entryId, series.id);
         }
     }
 
@@ -59,5 +59,5 @@ export function buildIndex(data: Animu): AnimuIndex {
         addNeighbour(relation.to, { id: relation.from, kind: relation.kind, inverse: true });
     }
 
-    return { sectionsByEntry, franchiseByEntry, neighbours };
+    return { sectionsByEntry, seriesByEntry, neighbours };
 }

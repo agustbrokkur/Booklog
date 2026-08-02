@@ -1,22 +1,22 @@
 import type { EntryId } from "./ids.ts";
-import type { MediaType, Status } from "./animu.model.ts";
+import type { MediaType, Status } from "./library.model.ts";
 
 /** A cache of provider data, not user input. Deleting every `source` on every entry must lose nothing the user typed. */
 export type EntrySource = {
-    provider: "mal" | "anilist" | "legacy"; // "legacy" = migrated, no real provider id
+    provider: "hardcover" | "google_books" | "open_library" | "legacy"; // "legacy" = migrated, no real provider id
     externalId: string;
     fetchedAt: number;
 
-    englishTitle: string;
-    japaneseTitle: string;
+    /** The provider's own title — an alternative to `Entry.title`, not a fallback source for it. */
+    title: string;
     synopsis: string;
-    studios: string[];
-    genres: string[];
+    publisher: string | null;
+    subjects: string[];
     coverUrl: string | null;
-    totalEpisodes: number | null;
+    isbn: string | null;
+    pageCount: number | null;
     communityRating: number | null;
-    airedFrom: number | null;
-    airedTo: number | null;
+    publishedDate: number | null;
 };
 
 export type EntryTimestamps = {
@@ -28,7 +28,7 @@ export type EntryTimestamps = {
 
     firstFinished: number | null;
     lastFinished: number | null;
-    /** 0 when never finished. Rewatch count is `finishedCount - 1`. */
+    /** 0 when never finished. Reread count is `finishedCount - 1`. */
     finishedCount: number;
 
     /** Most recent drop. Deliberately not counted — a drop is terminal. */
@@ -40,18 +40,20 @@ export type Entry = {
     mediaType: MediaType;
     /** The title the user chose for this entry — used to search/match providers, not a fallback over `source`. Always set, even for custom entries with no `source` yet. */
     title: string;
+    /** Promoted out of the read-only source cache — unlike publisher, readers group/filter by author constantly. */
+    author: string[];
     status: Status;
     favorite: boolean;
     note: string | null;
     score: number | null; // personal rating
-    progress: number | null;
+    progress: number | null; // pages read
 
     coverOverride: string | null;
-    /** null = defer to source.totalEpisodes */
-    totalEpisodesOverride: number | null;
+    /** null = defer to source.pageCount */
+    totalPagesOverride: number | null;
     tags: string[];
 
-    source: EntrySource | null; // null for custom entries (VNs, western, unmatched)
+    source: EntrySource | null; // null for custom entries (self-published, unmatched)
 
     timestamps: EntryTimestamps;
 };
@@ -67,7 +69,7 @@ export function resolve(entry: Entry): ResolvedEntry {
     return {
         ...entry,
         // `title` is always meant to be set — the fallback chain only protects entries written before this field existed.
-        displayTitle: entry.title || entry.source?.englishTitle || entry.source?.japaneseTitle || "Untitled",
+        displayTitle: entry.title || entry.source?.title || "Untitled",
         displayCover: entry.coverOverride ?? entry.source?.coverUrl ?? null,
     };
 }

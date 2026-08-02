@@ -8,18 +8,17 @@ type SearchableEntry = Entry & { displayTitle: string };
 
 const QUICK_KEYS = [
 	{ name: "displayTitle", weight: 0.6 },
-	{ name: "source.englishTitle", weight: 0.25 },
-	{ name: "source.japaneseTitle", weight: 0.15 },
+	{ name: "source.title", weight: 0.25 },
+	{ name: "author", weight: 0.15 },
 ];
 
 const FULL_KEYS = [
-	{ name: "displayTitle", weight: 0.35 },
-	{ name: "source.englishTitle", weight: 0.2 },
-	{ name: "source.japaneseTitle", weight: 0.15 },
-	{ name: "source.genres", weight: 0.1 },
-	{ name: "source.studios", weight: 0.08 },
-	{ name: "note", weight: 0.07 },
-	{ name: "source.synopsis", weight: 0.05 },
+	{ name: "displayTitle", weight: 0.3 },
+	{ name: "source.title", weight: 0.2 },
+	{ name: "author", weight: 0.2 },
+	{ name: "source.subjects", weight: 0.1 },
+	{ name: "note", weight: 0.1 },
+	{ name: "source.synopsis", weight: 0.1 },
 ];
 
 export type SearchScope = "quick" | "full";

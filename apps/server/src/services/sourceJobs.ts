@@ -1,6 +1,6 @@
 import { needsSourceFetch, type Entry } from "../models/entry.model.ts";
-import { readAnimuData, writeAnimuData } from "../utils/fileUtils.ts";
-import { pickBestMatch, searchAnilist, toEntrySource } from "./anilist.ts";
+import { readLibraryData, writeLibraryData } from "../utils/fileUtils.ts";
+import { pickBestMatch, searchSources, toEntrySource } from "./sourceProviders.ts";
 
 type JobMode = "all" | "missing";
 type JobOutcome = "updated" | "skipped" | "error";
@@ -56,7 +56,7 @@ export function startBatchJob(mode: JobMode, entryIds: string[] | null): SourceJ
 
 	// Walk in the caller's order (its top-to-bottom on-screen order), not object insertion order —
 	// falling back to insertion order only if no explicit scope/order was given at all.
-	const data = readAnimuData();
+	const data = readLibraryData();
 	const orderedIds = entryIds ?? Object.keys(data.entries);
 	const targets: Entry[] = [];
 	for (const id of orderedIds) {
@@ -109,21 +109,21 @@ async function runJob(job: SourceJob, targets: Entry[]): Promise<void> {
 
 		job.current = { entryId: entry.id, title: entry.title };
 
-		// AniList only indexes anime — custom/VN/western entries have nothing to match against.
+		// Neither provider indexes custom/self-published entries — nothing to match against.
 		if (entry.mediaType === "other") {
-			record(job, entry.id, entry.title, "skipped", "Not an anime title");
+			record(job, entry.id, entry.title, "skipped", "Not a published book");
 			continue;
 		}
 
 		try {
-			const candidates = await searchAnilist(entry.title);
+			const candidates = await searchSources(entry.title, entry.mediaType);
 			const best = pickBestMatch(candidates, entry.mediaType);
 			if (!best) {
-				record(job, entry.id, entry.title, "skipped", "No AniList results");
+				record(job, entry.id, entry.title, "skipped", "No results from either provider");
 				continue;
 			}
 
-			const data = readAnimuData();
+			const data = readLibraryData();
 			const existing = data.entries[entry.id];
 			if (!existing) {
 				record(job, entry.id, entry.title, "skipped", "Entry no longer exists");
@@ -131,8 +131,10 @@ async function runJob(job: SourceJob, targets: Entry[]): Promise<void> {
 			}
 
 			existing.source = toEntrySource(best);
+			// Only fills in author when the user hasn't already set one — author is user-owned, not source-derived.
+			if (existing.author.length === 0) existing.author = best.authors;
 			existing.timestamps.updated = Date.now();
-			writeAnimuData(data);
+			writeLibraryData(data);
 
 			record(job, entry.id, entry.title, "updated");
 		} catch (error: unknown) {

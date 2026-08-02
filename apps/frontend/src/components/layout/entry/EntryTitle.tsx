@@ -10,25 +10,21 @@ const Main = styled.button`
 	cursor: pointer;
 	font-size: 18px;
 	font-weight: 600;
-	color: white;
+	color: var(--text, #ece3d4);
 	&:hover {
-		color: var(--color-brand, #e8473f);
+		color: var(--color-brand, #c9a227);
 	}
 `;
 
 const Sub = styled.p`
 	font-size: 12px;
-	color: #6b6b6f;
+	color: var(--text-dimmer, #6f6252);
 	margin-top: 2px;
 `;
 
-export const EntryTitle = ({ onClick, title, subtitle, englishSubtitle }: { onClick: () => void; title: string; subtitle?: string; englishSubtitle?: string }) => (
+export const EntryTitle = ({ onClick, title, subtitle }: { onClick: () => void; title: string; subtitle?: string }) => (
 	<div>
 		<Main onClick={onClick}>{title}</Main>
-		{subtitle && (
-			<Sub>
-				{subtitle} ({englishSubtitle})
-			</Sub>
-		)}
+		{subtitle && <Sub>{subtitle}</Sub>}
 	</div>
 );

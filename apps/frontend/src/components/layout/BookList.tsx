@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import styled from "styled-components";
 import { Link } from "react-router";
 import { LayoutDashboard, ChevronRight } from "lucide-react";
-import { useAnimu } from "../../hooks/useAnime";
+import { useLibrary } from "../../hooks/useLibrary";
 import { sectionEntryIds, sortedSections } from "../../types/section";
 import type { Entry } from "../../types/entry";
 import { type Status, ENTRY_STATUSES, STATUS_COLORS, STATUS_LABELS } from "../../types/status";
@@ -11,7 +11,7 @@ import { EntryListItem, COMPACT_ENTRY_HEIGHT } from "../entry/EntryListItem";
 
 const ROW_CAP = 18;
 const ROW_GAP = 10;
-const OVERVIEW_STATUS_ORDER: Status[] = ["watched", "watching", "backlog", "on_hold", "dropped", "unsorted"];
+const OVERVIEW_STATUS_ORDER: Status[] = ["read", "reading", "backlog", "on_hold", "dropped", "unsorted"];
 
 const Wrap = styled.div`
 	overflow-y: auto;
@@ -227,11 +227,11 @@ const EmptyHint = styled.span`
 	font-size: 13px;
 `;
 
-export const AnimuList = () => {
-	const { data: animu, isLoading, isError } = useAnimu();
+export const BookList = () => {
+	const { data: library, isLoading, isError } = useLibrary();
 
-	const entries = useMemo(() => animu?.entries ?? {}, [animu]);
-	const sections = useMemo(() => (animu ? sortedSections(animu.sections) : []), [animu]);
+	const entries = useMemo(() => library?.entries ?? {}, [library]);
+	const sections = useMemo(() => (library ? sortedSections(library.sections) : []), [library]);
 	const totalEntries = useMemo(() => Object.keys(entries).length, [entries]);
 
 	const statusCounts = useMemo(() => {

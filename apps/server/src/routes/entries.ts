@@ -1,17 +1,17 @@
 import { type Request, type Response, Router } from "express";
 import type { CreateEntry, Entry, EntrySource, UpdateEntry } from "../models/entry.model.ts";
 import { isValidId, isValidString, validateCreateEntry, validateEntrySource, validateUpdateEntry } from "../utils/validators.ts";
-import { asEntryId, franchiseIdFor, newEntryId } from "../models/ids.ts";
+import { asEntryId, seriesIdFor, newEntryId } from "../models/ids.ts";
 import { handleError } from "../utils/errorUtils.ts";
-import { readAnimuData, readSettings, writeAnimuData } from "../utils/fileUtils.ts";
+import { readLibraryData, readSettings, writeLibraryData } from "../utils/fileUtils.ts";
 
 const entryRouter = Router();
 
-// GET /api/animu/entries
+// GET /api/library/entries
 // List all entries
 entryRouter.get("/", (_: Request, res: Response) => {
     try {
-        const data = readAnimuData();
+        const data = readLibraryData();
         const entries = Object.values(data.entries);
 
         res.status(200).json(entries);
@@ -20,7 +20,7 @@ entryRouter.get("/", (_: Request, res: Response) => {
     }
 });
 
-// POST /api/animu/entries
+// POST /api/library/entries
 // Create entry
 entryRouter.post("/", (req: Request<any, any, CreateEntry>, res: Response) => {
     try {
@@ -32,20 +32,21 @@ entryRouter.post("/", (req: Request<any, any, CreateEntry>, res: Response) => {
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const newId = newEntryId();
         const now = Date.now();
         const newEntry: Entry = {
             id: newId,
             mediaType: createdEntry.mediaType,
             title: createdEntry.title,
+            author: createdEntry.author,
             status: createdEntry.status ?? readSettings().defaultEntryStatus,
             favorite: createdEntry.favorite,
             note: createdEntry.note,
             score: createdEntry.score,
             progress: createdEntry.progress,
             coverOverride: createdEntry.coverOverride,
-            totalEpisodesOverride: createdEntry.totalEpisodesOverride,
+            totalPagesOverride: createdEntry.totalPagesOverride,
             tags: createdEntry.tags,
             source: null,
             timestamps: {
@@ -61,7 +62,7 @@ entryRouter.post("/", (req: Request<any, any, CreateEntry>, res: Response) => {
         };
 
         data.entries[newId] = newEntry;
-        writeAnimuData(data);
+        writeLibraryData(data);
 
         res.status(201).json({
             message: `Entry with id ${newEntry.id} created`,
@@ -72,7 +73,7 @@ entryRouter.post("/", (req: Request<any, any, CreateEntry>, res: Response) => {
     }
 });
 
-// GET /api/animu/entries/:id
+// GET /api/library/entries/:id
 // get single entry
 entryRouter.get("/:id", (req: Request<{ id: string }>, res: Response) => {
     try {
@@ -83,7 +84,7 @@ entryRouter.get("/:id", (req: Request<{ id: string }>, res: Response) => {
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const entry = data.entries[asEntryId(id)];
 
         if (!entry) {
@@ -98,7 +99,7 @@ entryRouter.get("/:id", (req: Request<{ id: string }>, res: Response) => {
     }
 });
 
-// PUT /api/animu/entries/:id
+// PUT /api/library/entries/:id
 // Update entry
 entryRouter.put("/:id", (req: Request<{ id: string }, any, UpdateEntry>, res: Response) => {
     try {
@@ -117,7 +118,7 @@ entryRouter.put("/:id", (req: Request<{ id: string }, any, UpdateEntry>, res: Re
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const existingEntry = data.entries[asEntryId(id)];
 
         if (!existingEntry) {
@@ -128,14 +129,14 @@ entryRouter.put("/:id", (req: Request<{ id: string }, any, UpdateEntry>, res: Re
 
         data.entries[asEntryId(id)] = { ...updatedEntry, id: existingEntry.id, source: existingEntry.source };
 
-        writeAnimuData(data);
+        writeLibraryData(data);
         res.status(201).json({ ok: true });
     } catch (error: unknown) {
         handleError(res, error, "Error creating entry");
     }
 });
 
-// DELETE /api/animu/entries/:id
+// DELETE /api/library/entries/:id
 // Delete entry
 entryRouter.delete("/:id", (req: Request<{ id: string }>, res: Response) => {
     try {
@@ -146,7 +147,7 @@ entryRouter.delete("/:id", (req: Request<{ id: string }>, res: Response) => {
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const existingEntry = data.entries[asEntryId(id)];
 
         if (!existingEntry) {
@@ -156,7 +157,7 @@ entryRouter.delete("/:id", (req: Request<{ id: string }>, res: Response) => {
         }
 
         delete data.entries[asEntryId(id)];
-        writeAnimuData(data);
+        writeLibraryData(data);
 
         res.status(201).json({ ok: true });
     } catch (error: unknown) {
@@ -164,11 +165,11 @@ entryRouter.delete("/:id", (req: Request<{ id: string }>, res: Response) => {
     }
 });
 
-// PUT /api/animu/entries/:id/franchise
-// Assigns the entry to the franchise matching `title` (case-insensitive), creating one if none matches.
-// Passing title: null clears the entry's franchise membership. The entry is always removed from
-// whatever franchise it previously belonged to first; a franchise left with no entries is deleted.
-entryRouter.put("/:id/franchise", (req: Request<{ id: string }, any, { title: string | null }>, res: Response) => {
+// PUT /api/library/entries/:id/series
+// Assigns the entry to the series matching `title` (case-insensitive), creating one if none matches.
+// Passing title: null clears the entry's series membership. The entry is always removed from
+// whatever series it previously belonged to first; a series left with no entries is deleted.
+entryRouter.put("/:id/series", (req: Request<{ id: string }, any, { title: string | null }>, res: Response) => {
     try {
         const { id } = req.params;
         if (!isValidId(id)) {
@@ -180,11 +181,11 @@ entryRouter.put("/:id/franchise", (req: Request<{ id: string }, any, { title: st
         const { title } = req.body;
         if (title !== null && !isValidString(title)) {
             return res.status(400).json({
-                message: "Invalid franchise title"
+                message: "Invalid series title"
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const entryId = asEntryId(id);
         const existingEntry = data.entries[entryId];
 
@@ -194,31 +195,31 @@ entryRouter.put("/:id/franchise", (req: Request<{ id: string }, any, { title: st
             });
         }
 
-        for (const franchise of Object.values(data.franchises)) {
-            if (!franchise.entryIds.includes(entryId)) continue;
-            franchise.entryIds = franchise.entryIds.filter((existingId) => existingId !== entryId);
-            if (franchise.entryIds.length === 0) delete data.franchises[franchise.id];
+        for (const series of Object.values(data.series)) {
+            if (!series.entryIds.includes(entryId)) continue;
+            series.entryIds = series.entryIds.filter((existingId) => existingId !== entryId);
+            if (series.entryIds.length === 0) delete data.series[series.id];
         }
 
         if (title !== null) {
             const trimmed = title.trim();
-            let target = Object.values(data.franchises).find((f) => f.title.toLowerCase() === trimmed.toLowerCase());
+            let target = Object.values(data.series).find((s) => s.title.toLowerCase() === trimmed.toLowerCase());
             if (!target) {
-                const newId = franchiseIdFor(entryId);
+                const newId = seriesIdFor(entryId);
                 target = { id: newId, title: trimmed, coverUrl: existingEntry.coverOverride ?? existingEntry.source?.coverUrl ?? null, entryIds: [] };
-                data.franchises[newId] = target;
+                data.series[newId] = target;
             }
             if (!target.entryIds.includes(entryId)) target.entryIds.push(entryId);
         }
 
-        writeAnimuData(data);
+        writeLibraryData(data);
         res.status(200).json({ ok: true });
     } catch (error: unknown) {
-        handleError(res, error, "Error updating entry franchise");
+        handleError(res, error, "Error updating entry series");
     }
 });
 
-// PUT /api/animu/entries/:id/source
+// PUT /api/library/entries/:id/source
 // Applies a chosen provider match (from manual search or the picker) as the entry's source cache.
 entryRouter.put("/:id/source", (req: Request<{ id: string }, any, EntrySource>, res: Response) => {
     try {
@@ -237,7 +238,7 @@ entryRouter.put("/:id/source", (req: Request<{ id: string }, any, EntrySource>, 
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const existingEntry = data.entries[asEntryId(id)];
 
         if (!existingEntry) {
@@ -249,7 +250,7 @@ entryRouter.put("/:id/source", (req: Request<{ id: string }, any, EntrySource>, 
         existingEntry.source = source;
         existingEntry.timestamps.updated = Date.now();
 
-        writeAnimuData(data);
+        writeLibraryData(data);
         res.status(200).json({ ok: true });
     } catch (error: unknown) {
         handleError(res, error, "Error updating entry source");

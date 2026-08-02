@@ -1,9 +1,9 @@
 import { type Request, type Response, Router } from "express";
-import { MEDIA_TYPES, STATUSES, type MediaType, type Status } from "../models/animu.model.ts";
+import { MEDIA_TYPES, STATUSES, type MediaType, type Status } from "../models/library.model.ts";
 import type { Entry } from "../models/entry.model.ts";
 import { asEntryId, newEntryId } from "../models/ids.ts";
 import { handleError } from "../utils/errorUtils.ts";
-import { readAnimuData, writeAnimuData } from "../utils/fileUtils.ts";
+import { readLibraryData, writeLibraryData } from "../utils/fileUtils.ts";
 
 const textLogRouter = Router();
 
@@ -12,9 +12,9 @@ const textLogRouter = Router();
 const STATUS_LABELS: Record<Status, string> = {
     unsorted: "Unsorted",
     backlog: "Backlog",
-    watching: "Watching",
+    reading: "Reading",
     on_hold: "On Hold",
-    watched: "Watched",
+    read: "Read",
     dropped: "Dropped",
 };
 
@@ -29,18 +29,18 @@ type LogRow = {
     status: Status;
     mediaType: MediaType;
     progress: number | null;
-    totalEpisodesOverride: number | null;
+    totalPagesOverride: number | null;
     note: string | null;
     favorite: boolean;
     matchedEntryId: string | null;
 };
 
-// GET /api/animu/export
+// GET /api/library/export
 // Plain-text log, grouped by status header, tab-separated fields per line —
 // tabs (not " - ") are the separator so titles containing " - " (e.g. "C - The Money of Soul...") can't corrupt parsing.
 textLogRouter.get("/export", (_: Request, res: Response) => {
     try {
-        const data = readAnimuData();
+        const data = readLibraryData();
         const entries = Object.values(data.entries);
 
         const lines: string[] = [];
@@ -48,7 +48,7 @@ textLogRouter.get("/export", (_: Request, res: Response) => {
             lines.push(`-----${STATUS_LABELS[status]}-----:`);
 
             for (const entry of entries.filter((e) => e.status === status)) {
-                const total = entry.totalEpisodesOverride ?? entry.source?.totalEpisodes ?? null;
+                const total = entry.totalPagesOverride ?? entry.source?.pageCount ?? null;
                 const progress = entry.progress ?? null;
 
                 lines.push([
@@ -65,7 +65,7 @@ textLogRouter.get("/export", (_: Request, res: Response) => {
 
         res.status(200)
             .type("text/plain")
-            .set("Content-Disposition", "attachment; filename=\"animulog-export.txt\"")
+            .set("Content-Disposition", "attachment; filename=\"booklog-export.txt\"")
             .send(lines.join("\n"));
     } catch (error: unknown) {
         handleError(res, error, "Error exporting library");
@@ -101,7 +101,7 @@ function parseLog(text: string, entries: Entry[]): LogRow[] {
             status: currentStatus,
             mediaType: MEDIA_TYPES.includes(mediaType) ? mediaType : "other",
             progress: Number.isFinite(progress) ? progress : null,
-            totalEpisodesOverride: Number.isFinite(total) ? total : null,
+            totalPagesOverride: Number.isFinite(total) ? total : null,
             note: note?.trim() || null,
             favorite: favorite?.trim() === "1",
             matchedEntryId: matched?.id ?? null,
@@ -111,7 +111,7 @@ function parseLog(text: string, entries: Entry[]): LogRow[] {
     return rows;
 }
 
-// POST /api/animu/import/preview
+// POST /api/library/import/preview
 // Parses the exported format back into rows without writing anything, so the caller can review/edit before committing.
 textLogRouter.post("/import/preview", (req: Request<any, any, { text: string }>, res: Response) => {
     try {
@@ -122,7 +122,7 @@ textLogRouter.post("/import/preview", (req: Request<any, any, { text: string }>,
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const rows = parseLog(text, Object.values(data.entries));
 
         res.status(200).json(rows);
@@ -131,7 +131,7 @@ textLogRouter.post("/import/preview", (req: Request<any, any, { text: string }>,
     }
 });
 
-// POST /api/animu/import/commit
+// POST /api/library/import/commit
 // Applies a (possibly hand-edited) set of previewed rows: patches matched entries, creates the rest.
 textLogRouter.post("/import/commit", (req: Request<any, any, LogRow[]>, res: Response) => {
     try {
@@ -142,7 +142,7 @@ textLogRouter.post("/import/commit", (req: Request<any, any, LogRow[]>, res: Res
             });
         }
 
-        const data = readAnimuData();
+        const data = readLibraryData();
         const now = Date.now();
 
         for (const row of rows) {
@@ -152,7 +152,7 @@ textLogRouter.post("/import/commit", (req: Request<any, any, LogRow[]>, res: Res
                 existing.status = row.status;
                 existing.mediaType = row.mediaType;
                 existing.progress = row.progress;
-                existing.totalEpisodesOverride = row.totalEpisodesOverride;
+                existing.totalPagesOverride = row.totalPagesOverride;
                 existing.favorite = row.favorite;
                 if (row.note) existing.note = row.note;
                 existing.timestamps.updated = now;
@@ -162,13 +162,14 @@ textLogRouter.post("/import/commit", (req: Request<any, any, LogRow[]>, res: Res
                     id: newId,
                     mediaType: row.mediaType,
                     title: row.title,
+                    author: [],
                     status: row.status,
                     favorite: row.favorite,
                     note: row.note,
                     score: null,
                     progress: row.progress,
                     coverOverride: null,
-                    totalEpisodesOverride: row.totalEpisodesOverride,
+                    totalPagesOverride: row.totalPagesOverride,
                     tags: [],
                     source: null,
                     timestamps: {
@@ -186,7 +187,7 @@ textLogRouter.post("/import/commit", (req: Request<any, any, LogRow[]>, res: Res
             }
         }
 
-        writeAnimuData(data);
+        writeLibraryData(data);
         res.status(200).json({ ok: true });
     } catch (error: unknown) {
         handleError(res, error, "Error committing import");

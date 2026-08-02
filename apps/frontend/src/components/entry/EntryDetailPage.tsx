@@ -1,12 +1,12 @@
 // EntryDetailPage.tsx
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router";
-import { useAnimu } from "../../hooks/useAnime";
+import { useLibrary } from "../../hooks/useLibrary";
 import type { Entry } from "../../types/entry";
 import type { Section } from "../../types/section";
 import { EntryDetailBody } from "./EntryDetailBody";
 import { EntryGridItem } from "./EntryGridItem";
-import { BackLink, Container, FranchiseGrid, FranchiseHeading, FranchiseSection, Wrap } from "./EntryDetailPage.styles";
+import { BackLink, Container, SeriesGrid, SeriesHeading, SeriesSection, Wrap } from "./EntryDetailPage.styles";
 
 interface EntryDetailPageProps {
 	entry: Entry;
@@ -14,35 +14,35 @@ interface EntryDetailPageProps {
 }
 
 export const EntryDetailPage = ({ entry, sections }: EntryDetailPageProps) => {
-	const { data: animu } = useAnimu();
+	const { data: library } = useLibrary();
 	const navigate = useNavigate();
 
-	const franchise = animu ? Object.values(animu.franchises).find((f) => f.entryIds.includes(entry.id)) : undefined;
-	const relatedEntries = franchise
-		? franchise.entryIds
+	const series = library ? Object.values(library.series).find((s) => s.entryIds.includes(entry.id)) : undefined;
+	const relatedEntries = series
+		? series.entryIds
 				.filter((id) => id !== entry.id)
-				.map((id) => animu?.entries[id])
+				.map((id) => library?.entries[id])
 				.filter((e): e is Entry => e != null)
 		: [];
 
 	return (
 		<Wrap>
 			<Container>
-				<BackLink to="/anime">
+				<BackLink to="/books">
 					<ArrowLeft size={14} /> Back to Library
 				</BackLink>
 
-				<EntryDetailBody entry={entry} sections={sections} onDeleted={() => navigate("/anime")} large />
+				<EntryDetailBody entry={entry} sections={sections} onDeleted={() => navigate("/books")} large />
 
-				{franchise && relatedEntries.length > 0 && (
-					<FranchiseSection>
-						<FranchiseHeading>More from {franchise.title}</FranchiseHeading>
-						<FranchiseGrid>
+				{series && relatedEntries.length > 0 && (
+					<SeriesSection>
+						<SeriesHeading>More from {series.title}</SeriesHeading>
+						<SeriesGrid>
 							{relatedEntries.map((related) => (
 								<EntryGridItem key={related.id} entry={related} sections={sections} />
 							))}
-						</FranchiseGrid>
-					</FranchiseSection>
+						</SeriesGrid>
+					</SeriesSection>
 				)}
 			</Container>
 		</Wrap>

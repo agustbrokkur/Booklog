@@ -23,10 +23,10 @@ app.use((_req: Request, res: Response, next) => {
 app.use("/api", routes);
 
 app.get("/", (_: Request, res: Response) => {
-    res.send("Animulog Server");
+    res.send("Booklog Server");
 });
 
-app.listen(PORT, () => console.log(`Animulog Server running on http://localhost:${PORT} — boot ${BOOT_ID}`));
+app.listen(PORT, () => console.log(`Booklog Server running on http://localhost:${PORT} — boot ${BOOT_ID}`));
 
 checkAutoBackup();
 setInterval(checkAutoBackup, AUTO_BACKUP_CHECK_INTERVAL_MS);

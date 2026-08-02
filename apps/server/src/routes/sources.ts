@@ -1,5 +1,5 @@
 import { type Request, type Response, Router } from "express";
-import { searchAnilist } from "../services/anilist.ts";
+import { searchSources } from "../services/sourceProviders.ts";
 import { cancelJob, getJob, isJobRunning, startBatchJob } from "../services/sourceJobs.ts";
 import { isValidIdArray, isValidString } from "../utils/validators.ts";
 import { handleError } from "../utils/errorUtils.ts";
@@ -7,7 +7,8 @@ import { handleError } from "../utils/errorUtils.ts";
 const sourceRouter = Router();
 
 // POST /api/sources/search
-// Searches AniList for candidate matches — the caller (manual picker UI) picks one.
+// Searches for candidate matches (Open Library first, Google Books as fallback) — the caller
+// (manual picker UI) picks one.
 sourceRouter.post("/search", async (req: Request<any, any, { query: string }>, res: Response) => {
 	try {
 		const { query } = req.body;
@@ -15,10 +16,10 @@ sourceRouter.post("/search", async (req: Request<any, any, { query: string }>, r
 			return res.status(400).json({ message: "Invalid query" });
 		}
 
-		const candidates = await searchAnilist(query);
+		const candidates = await searchSources(query);
 		res.status(200).json(candidates);
 	} catch (error: unknown) {
-		handleError(res, error, "Error searching AniList");
+		handleError(res, error, "Error searching for sources");
 	}
 });
 

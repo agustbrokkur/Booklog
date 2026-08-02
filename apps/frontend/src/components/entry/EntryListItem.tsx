@@ -6,14 +6,14 @@ import { resolveEntry } from "../../types/entry";
 import type { Section } from "../../types/section";
 import { STATUS_COLORS, STATUS_LABELS } from "../../types/status";
 import { MEDIA_ICONS, MEDIA_TYPE_LABELS } from "../../types/mediaType";
-import { EpisodeStepper } from "../layout/entry/EpisodeStepper";
+import { PageStepper } from "../layout/entry/PageStepper";
 import { MoveMenu } from "../layout/entry/MoveMenu";
 import { MediaTypeMenu } from "../layout/entry/MediaTypeMenu";
 import { StatusMenu } from "../layout/entry/StatusMenu";
 import { OpenButton } from "../layout/entry/OpenButton";
 import { EntryCoverCompact } from "../layout/entry/EntryCoverCompact";
 import React, { useEffect, useState } from "react";
-import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useAnime";
+import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useLibrary";
 import { useOpenMenuTracker } from "../../hooks/useOpenMenuTracker";
 import { useEntryPanel } from "../../context/EntryPanelContext";
 
@@ -215,7 +215,7 @@ const Rating = styled.span<{ $color: string }>`
 	font-weight: 600;
 `;
 
-const EpisodeText = styled.span<{ $color: string }>`
+const PageText = styled.span<{ $color: string }>`
 	color: ${({ $color }) => $color};
 	font-weight: 600;
 	white-space: nowrap;
@@ -268,13 +268,13 @@ interface Props {
 const formatDate = (ms: number) => new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
 export const EntryListItem = React.memo(({ entry, order, sections, compact = false, onReorder }: Props) => {
-	const { displayTitle, displayCover, displayTotalEpisodes: total } = resolveEntry(entry);
+	const { displayTitle, displayCover, displayTotalPages: total } = resolveEntry(entry);
 	const current = entry.progress ?? 0;
 	const percent = total ? Math.min(100, (current / total) * 100) : 0;
 	const color = STATUS_COLORS[entry.status];
 	const ratingValue = entry.score ?? entry.source?.communityRating ?? null;
-	const ratingColor = entry.score != null ? "var(--color-accent)" : "#fbbf24";
-	const altTitle = entry.source?.englishTitle && entry.source.englishTitle !== displayTitle ? entry.source.englishTitle : null;
+	const ratingColor = entry.score != null ? "var(--color-accent)" : "var(--color-gold)";
+	const altTitle = entry.source?.title && entry.source.title !== displayTitle ? entry.source.title : null;
 	const MediaIcon = MEDIA_ICONS[entry.mediaType];
 	const { mutate: adjustProgress } = useAdjustEntryProgress();
 	const { mutate: moveEntry } = useMoveEntryToSection();
@@ -329,10 +329,9 @@ export const EntryListItem = React.memo(({ entry, order, sections, compact = fal
 						{displayTitle}
 					</Title>
 
-					{!compact && (altTitle || entry.source?.japaneseTitle) && (
+					{!compact && altTitle && (
 						<SubTitleRow>
-							{altTitle && <SubTitleText>{altTitle}</SubTitleText>}
-							{entry.source?.japaneseTitle && <SubTitleText $dim>{entry.source.japaneseTitle}</SubTitleText>}
+							<SubTitleText>{altTitle}</SubTitleText>
 						</SubTitleRow>
 					)}
 
@@ -357,9 +356,9 @@ export const EntryListItem = React.memo(({ entry, order, sections, compact = fal
 							)}
 							{total != null && (
 								<>
-									<EpisodeText $color={color}>
-										EP {current} / {total}
-									</EpisodeText>
+									<PageText $color={color}>
+										PG {current} / {total}
+									</PageText>
 									<ProgressTrack $compact={compact}>
 										<ProgressFill $color={color} style={{ "--percent": `${percent}%` } as React.CSSProperties} />
 									</ProgressTrack>
@@ -370,7 +369,7 @@ export const EntryListItem = React.memo(({ entry, order, sections, compact = fal
 
 					{!compact && (
 						<DatesRow>
-							{entry.source?.airedFrom != null && <span>Released {formatDate(entry.source.airedFrom)}</span>}
+							{entry.source?.publishedDate != null && <span>Published {formatDate(entry.source.publishedDate)}</span>}
 							<span>Added {formatDate(entry.timestamps.added)}</span>
 						</DatesRow>
 					)}
@@ -380,7 +379,7 @@ export const EntryListItem = React.memo(({ entry, order, sections, compact = fal
 
 				{!compact && (
 					<Actions $forceOpen={menuOpen}>
-						<EpisodeStepper current={current} total={total ?? undefined} onChange={(delta) => adjustProgress({ entry, delta })} />
+						<PageStepper current={current} total={total ?? undefined} onChange={(delta) => adjustProgress({ entry, delta })} />
 						<MediaTypeMenu mediaType={entry.mediaType} onChange={(mediaType) => updateMediaType({ entry, mediaType })} onOpenChange={(open) => setMenuOpen("mediaType", open)} />
 						<StatusMenu status={entry.status} onChange={(status) => updateStatus({ entry, status })} onOpenChange={(open) => setMenuOpen("status", open)} />
 						<MoveMenu
@@ -389,7 +388,7 @@ export const EntryListItem = React.memo(({ entry, order, sections, compact = fal
 							onMove={(sectionId) => moveEntry({ entryId: entry.id, targetSectionId: sectionId, sections })}
 							onOpenChange={(open) => setMenuOpen("move", open)}
 						/>
-						<OpenButton to={`/anime/${entry.id}`} />
+						<OpenButton to={`/books/${entry.id}`} />
 					</Actions>
 				)}
 			</Content>

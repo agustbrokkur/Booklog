@@ -17,13 +17,13 @@ interface FilterMenuProps {
 	onChange: (filters: EntryFilters) => void;
 }
 
-const NUMBER_RANGES: { key: "episodeRange" | "scoreRange"; label: string; max?: number }[] = [
-	{ key: "episodeRange", label: "Episodes" },
+const NUMBER_RANGES: { key: "pageRange" | "scoreRange"; label: string; max?: number }[] = [
+	{ key: "pageRange", label: "Pages" },
 	{ key: "scoreRange", label: "Rating", max: 10 },
 ];
 
-const DATE_RANGES: { key: "airedRange" | "startedRange" | "finishedRange" | "droppedRange"; label: string }[] = [
-	{ key: "airedRange", label: "Aired" },
+const DATE_RANGES: { key: "publishedRange" | "startedRange" | "finishedRange" | "droppedRange"; label: string }[] = [
+	{ key: "publishedRange", label: "Published" },
 	{ key: "startedRange", label: "Started" },
 	{ key: "finishedRange", label: "Finished" },
 	{ key: "droppedRange", label: "Dropped" },
@@ -32,15 +32,15 @@ const DATE_RANGES: { key: "airedRange" | "startedRange" | "finishedRange" | "dro
 export const FilterMenu = ({ entries, filters, onChange }: FilterMenuProps) => {
 	const { open, setOpen, anchorRef: wrapRef, panelRef, position } = useAnchoredPanel<HTMLDivElement, HTMLDivElement>();
 
-	const availableGenres = useMemo(() => {
+	const availableSubjects = useMemo(() => {
 		const set = new Set<string>();
-		entries.forEach((e) => e.source?.genres.forEach((g) => set.add(g)));
+		entries.forEach((e) => e.source?.subjects.forEach((s) => set.add(s)));
 		return Array.from(set).sort();
 	}, [entries]);
 
-	const availableStudios = useMemo(() => {
+	const availableAuthors = useMemo(() => {
 		const set = new Set<string>();
-		entries.forEach((e) => e.source?.studios.forEach((s) => set.add(s)));
+		entries.forEach((e) => e.author?.forEach((a) => set.add(a)));
 		return Array.from(set).sort();
 	}, [entries]);
 
@@ -53,13 +53,13 @@ export const FilterMenu = ({ entries, filters, onChange }: FilterMenuProps) => {
 	const activeCount =
 		filters.mediaTypes.length +
 		filters.statuses.length +
-		filters.genres.length +
-		filters.studios.length +
+		filters.subjects.length +
+		filters.authors.length +
 		filters.tags.length +
 		(filters.favoriteOnly ? 1 : 0) +
-		(isRangeActive(filters.episodeRange) ? 1 : 0) +
+		(isRangeActive(filters.pageRange) ? 1 : 0) +
 		(isRangeActive(filters.scoreRange) ? 1 : 0) +
-		(isDateRangeActive(filters.airedRange) ? 1 : 0) +
+		(isDateRangeActive(filters.publishedRange) ? 1 : 0) +
 		(isDateRangeActive(filters.startedRange) ? 1 : 0) +
 		(isDateRangeActive(filters.finishedRange) ? 1 : 0) +
 		(isDateRangeActive(filters.droppedRange) ? 1 : 0);
@@ -74,14 +74,14 @@ export const FilterMenu = ({ entries, filters, onChange }: FilterMenuProps) => {
 		onChange({ ...filters, statuses: next });
 	};
 
-	const toggleGenre = (value: string) => {
-		const next = filters.genres.includes(value) ? filters.genres.filter((v) => v !== value) : [...filters.genres, value];
-		onChange({ ...filters, genres: next });
+	const toggleSubject = (value: string) => {
+		const next = filters.subjects.includes(value) ? filters.subjects.filter((v) => v !== value) : [...filters.subjects, value];
+		onChange({ ...filters, subjects: next });
 	};
 
-	const toggleStudio = (value: string) => {
-		const next = filters.studios.includes(value) ? filters.studios.filter((v) => v !== value) : [...filters.studios, value];
-		onChange({ ...filters, studios: next });
+	const toggleAuthor = (value: string) => {
+		const next = filters.authors.includes(value) ? filters.authors.filter((v) => v !== value) : [...filters.authors, value];
+		onChange({ ...filters, authors: next });
 	};
 
 	const toggleTag = (value: string) => {
@@ -89,11 +89,11 @@ export const FilterMenu = ({ entries, filters, onChange }: FilterMenuProps) => {
 		onChange({ ...filters, tags: next });
 	};
 
-	const setNumberRange = (key: "episodeRange" | "scoreRange", patch: Partial<NumberRange>) => {
+	const setNumberRange = (key: "pageRange" | "scoreRange", patch: Partial<NumberRange>) => {
 		onChange({ ...filters, [key]: { ...filters[key], ...patch } });
 	};
 
-	const setDateRange = (key: "airedRange" | "startedRange" | "finishedRange" | "droppedRange", patch: Partial<DateRange>) => {
+	const setDateRange = (key: "publishedRange" | "startedRange" | "finishedRange" | "droppedRange", patch: Partial<DateRange>) => {
 		onChange({ ...filters, [key]: { ...filters[key], ...patch } });
 	};
 
@@ -155,14 +155,14 @@ export const FilterMenu = ({ entries, filters, onChange }: FilterMenuProps) => {
 							))}
 						</RangeGrid>
 
-						<FilterChipSection label="Genre" items={availableGenres} isChecked={(genre) => filters.genres.includes(genre)} onToggle={toggleGenre} renderLabel={(genre) => genre} />
+						<FilterChipSection label="Subject" items={availableSubjects} isChecked={(subject) => filters.subjects.includes(subject)} onToggle={toggleSubject} renderLabel={(subject) => subject} />
 
 						<FilterChipSection
-							label="Studio"
-							items={availableStudios}
-							isChecked={(studio) => filters.studios.includes(studio)}
-							onToggle={toggleStudio}
-							renderLabel={(studio) => studio}
+							label="Author"
+							items={availableAuthors}
+							isChecked={(author) => filters.authors.includes(author)}
+							onToggle={toggleAuthor}
+							renderLabel={(author) => author}
 						/>
 
 						<FilterChipSection label="Tags" items={availableTags} isChecked={(tag) => filters.tags.includes(tag)} onToggle={toggleTag} renderLabel={(tag) => tag} />

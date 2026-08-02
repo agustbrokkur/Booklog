@@ -1,13 +1,13 @@
 {
-  "name": "animulog",
+  "name": "booklog",
   "private": true,
   "workspaces": [
     "apps/*"
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:server\"",
-    "dev:frontend": "npm run dev -w animulog-frontend",
-    "dev:server": "npm run dev -w animulog-server"
+    "dev:frontend": "npm run dev -w booklog-frontend",
+    "dev:server": "npm run dev -w booklog-server"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

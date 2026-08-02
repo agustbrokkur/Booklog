@@ -2,7 +2,7 @@ import styled from "styled-components";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { EntryRenderer, type ViewMode } from "../components/entry/EntryRenderer";
-import { useAnimu } from "../hooks/useAnime";
+import { useLibrary } from "../hooks/useLibrary";
 import { ViewModeSwitcher } from "../components/layout/actions/ViewModeSwitcher";
 import { SearchInput } from "../components/layout/actions/SearchInput";
 import { useEntrySearch } from "../hooks/useEntrySearch";
@@ -114,7 +114,7 @@ const EmptyHint = styled.span`
 `;
 
 export const SearchView = () => {
-	const { data: animu } = useAnimu();
+	const { data: library } = useLibrary();
 	const [viewMode, setViewMode] = useState<ViewMode>("grid");
 	const deferredViewMode = useDeferredValue(viewMode);
 	const [search, setSearch] = useState("");
@@ -122,8 +122,8 @@ export const SearchView = () => {
 	const [sort, setSort] = useState<EntrySort>(DEFAULT_SORT);
 	const debouncedSearch = useDebouncedValue(search, 200);
 
-	const entries = useMemo(() => Object.values(animu?.entries ?? {}), [animu]);
-	const sections = useMemo(() => (animu ? sortedSections(animu.sections) : []), [animu]);
+	const entries = useMemo(() => Object.values(library?.entries ?? {}), [library]);
+	const sections = useMemo(() => (library ? sortedSections(library.sections) : []), [library]);
 
 	const searchedEntries = useEntrySearch(entries, debouncedSearch, "full");
 

@@ -1,20 +1,20 @@
 import type { EntryId, SectionId } from "./ids.ts";
-import type { GroupType, MediaType, Status } from "./animu.model.ts";
+import type { GroupType, MediaType, Status } from "./library.model.ts";
 
 export type EntryFilter = {
     status?: Status[];
     mediaType?: MediaType[];
     favorite?: boolean;
-    genres?: string[];
-    studios?: string[];
-    airedFrom?: number;
-    airedTo?: number;
+    subjects?: string[];
+    authors?: string[];
+    publishedFrom?: number;
+    publishedTo?: number;
     unsectioned?: boolean;
 };
 
 export type SortKey = "title" | "score" | "communityRating" | "added"
     | "lastStarted" | "lastFinished" | "finishedCount"
-    | "airedFrom" | "progress";
+    | "publishedDate" | "progress";
 export type SortSpec = { key: SortKey; direction: "asc" | "desc" };
 
 type SectionBase = {

@@ -2,7 +2,7 @@ import styled from "styled-components";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { FolderCog, Pencil, Trash2, type LucideIcon } from "lucide-react";
-import { useAnimu, useCreateSection, useDeleteSection, useReorderSections, useUpdateSection } from "../hooks/useAnime";
+import { useLibrary, useCreateSection, useDeleteSection, useReorderSections, useUpdateSection } from "../hooks/useLibrary";
 import { GROUP_TYPES, GROUP_TYPE_MAPPINGS, GROUP_ICONS, GROUP_COLOR_VARS, type GroupType } from "../types/groupType";
 import { sectionEntryIds, sortedSections, type Section } from "../types/section";
 import { ActionButton, EditRow, EditLabel, Input } from "../components/entry/EntryDetailBody.styles";
@@ -259,12 +259,12 @@ const SectionCard = ({ section, color, Icon, index, groupSize, onReorder, onRena
 };
 
 export const SectionsIndexView = () => {
-	const { data: animu } = useAnimu();
-	const sections = useMemo(() => (animu ? sortedSections(animu.sections) : []), [animu]);
+	const { data: library } = useLibrary();
+	const sections = useMemo(() => (library ? sortedSections(library.sections) : []), [library]);
 
 	const [dialog, setDialog] = useState<DialogState | null>(null);
 	const [labelInput, setLabelInput] = useState("");
-	const [groupInput, setGroupInput] = useState<GroupType>("watching");
+	const [groupInput, setGroupInput] = useState<GroupType>("reading");
 
 	const { mutate: createSection } = useCreateSection();
 	const { mutate: updateSection } = useUpdateSection();
@@ -290,7 +290,7 @@ export const SectionsIndexView = () => {
 
 	const openCreate = () => {
 		setLabelInput("");
-		setGroupInput("watching");
+		setGroupInput("reading");
 		setDialog({ mode: "create" });
 	};
 
@@ -379,7 +379,7 @@ export const SectionsIndexView = () => {
 				<FormDialog title={dialog.mode === "create" ? "Create Section" : "Rename Section"} confirmLabel="Save" onSubmit={handleSubmit} onCancel={() => setDialog(null)} submitDisabled={!labelInput.trim()}>
 					<EditRow>
 						<EditLabel>Label</EditLabel>
-						<Input type="text" value={labelInput} onChange={(e) => setLabelInput(e.target.value)} placeholder="e.g. Currently Watching" autoFocus />
+						<Input type="text" value={labelInput} onChange={(e) => setLabelInput(e.target.value)} placeholder="e.g. Currently Reading" autoFocus />
 					</EditRow>
 					<EditRow>
 						<EditLabel>Group</EditLabel>

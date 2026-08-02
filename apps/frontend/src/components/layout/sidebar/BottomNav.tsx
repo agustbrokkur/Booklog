@@ -15,14 +15,14 @@ const NavLink = styled(Link)`
 	padding: 8px 10px;
 	border-radius: 6px;
 	font-size: 16px;
-	color: #9ca3af;
+	color: var(--text-dim);
 	transition:
 		background 150ms,
 		color 150ms;
 
 	&:hover {
 		background: var(--bg-3);
-		color: white;
+		color: var(--text);
 	}
 `;
 

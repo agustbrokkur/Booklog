@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import { useMemo } from "react";
-import { BarChart3, Building2, CheckCircle2, Heart, Link2, ListVideo, Library, Repeat, Star, Tags } from "lucide-react";
-import { useAnimu } from "../hooks/useAnime";
+import { BarChart3, BookOpen, CheckCircle2, Heart, Link2, Library, Repeat, Star, Tags, User } from "lucide-react";
+import { useLibrary } from "../hooks/useLibrary";
 import { computeStatistics } from "../utils/computeStatistics";
 import { StatCard } from "../components/statistics/StatCard";
 import { ChartCard } from "../components/statistics/ChartCard";
@@ -111,10 +111,10 @@ const EmptyHint = styled.span`
 `;
 
 export const StatisticsView = () => {
-	const { data: animu } = useAnimu();
-	const entries = useMemo(() => animu?.entries ?? {}, [animu]);
-	const sections = useMemo(() => animu?.sections ?? {}, [animu]);
-	const relations = useMemo(() => animu?.relations ?? [], [animu]);
+	const { data: library } = useLibrary();
+	const entries = useMemo(() => library?.entries ?? {}, [library]);
+	const sections = useMemo(() => library?.sections ?? {}, [library]);
+	const relations = useMemo(() => library?.relations ?? [], [library]);
 	const stats = useMemo(() => computeStatistics(entries, sections, relations), [entries, sections, relations]);
 
 	return (
@@ -136,13 +136,13 @@ export const StatisticsView = () => {
 				<Container>
 					<OverviewGrid>
 						<StatCard icon={Library} label="Total entries" value={stats.totalEntries.toLocaleString()} color="var(--color-blue)" />
-						<StatCard icon={ListVideo} label="Episodes watched" value={stats.totalEpisodesWatched.toLocaleString()} color="var(--color-green)" />
+						<StatCard icon={BookOpen} label="Pages read" value={stats.totalPagesRead.toLocaleString()} color="var(--color-green)" />
 						<StatCard icon={Star} label="Average rating" value={stats.averageRating != null ? stats.averageRating.toFixed(1) : "—"} color="var(--color-gold)" />
 						<StatCard icon={Heart} label="Favorites" value={stats.favoritesCount.toLocaleString()} color="var(--color-purple)" />
 						<StatCard icon={CheckCircle2} label="Rated" value={stats.ratedCount.toLocaleString()} color="var(--color-accent)" />
-						<StatCard icon={Tags} label="Genres tracked" value={stats.genreCount.toLocaleString()} color="var(--color-purple)" />
-						<StatCard icon={Building2} label="Studios tracked" value={stats.studioCount.toLocaleString()} color="var(--color-blue)" />
-						<StatCard icon={Repeat} label="Rewatches" value={stats.totalRewatches.toLocaleString()} color="var(--color-green)" />
+						<StatCard icon={Tags} label="Subjects tracked" value={stats.subjectCount.toLocaleString()} color="var(--color-purple)" />
+						<StatCard icon={User} label="Authors tracked" value={stats.authorCount.toLocaleString()} color="var(--color-blue)" />
+						<StatCard icon={Repeat} label="Rereads" value={stats.totalRereads.toLocaleString()} color="var(--color-green)" />
 						<StatCard icon={Link2} label="Metadata synced" value={`${stats.metadataCoverage}%`} color="var(--color-accent)" />
 					</OverviewGrid>
 
@@ -173,20 +173,20 @@ export const StatisticsView = () => {
 					<Group>
 						<GroupHeading>Rankings</GroupHeading>
 						<GroupGrid>
-							<ChartCard title="Top Genres">
-								<RankedBarList items={stats.topGenres} color="var(--color-purple)" emptyLabel="No genre data yet." />
+							<ChartCard title="Top Subjects">
+								<RankedBarList items={stats.topSubjects} color="var(--color-purple)" emptyLabel="No subject data yet." />
 							</ChartCard>
 
-							<ChartCard title="Top Studios">
-								<RankedBarList items={stats.topStudios} color="var(--color-blue)" emptyLabel="No studio data yet." />
+							<ChartCard title="Top Authors">
+								<RankedBarList items={stats.topAuthors} color="var(--color-blue)" emptyLabel="No author data yet." />
 							</ChartCard>
 
-							<ChartCard title="Top Franchises">
-								<RankedBarList items={stats.topFranchises} color="var(--color-gold)" emptyLabel="No linked franchises yet." />
+							<ChartCard title="Top Series">
+								<RankedBarList items={stats.topSeries} color="var(--color-gold)" emptyLabel="No linked series yet." />
 							</ChartCard>
 
-							<ChartCard title="Most Rewatched">
-								<RankedBarList items={stats.topRewatches} color="var(--color-green)" emptyLabel="No rewatches yet." />
+							<ChartCard title="Most Reread">
+								<RankedBarList items={stats.topRereads} color="var(--color-green)" emptyLabel="No rereads yet." />
 							</ChartCard>
 						</GroupGrid>
 					</Group>

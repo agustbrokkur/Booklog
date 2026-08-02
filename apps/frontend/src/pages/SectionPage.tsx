@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { EntryRenderer, type ViewMode } from "../components/entry/EntryRenderer";
-import { useAnimu, useReorderSectionEntries } from "../hooks/useAnime";
+import { useLibrary, useReorderSectionEntries } from "../hooks/useLibrary";
 import { useSettings } from "../hooks/useSettings";
 import { GROUP_COLOR_VARS, GROUP_ICONS } from "../types/groupType";
 import { ViewModeSwitcher } from "../components/layout/actions/ViewModeSwitcher";
@@ -119,7 +119,7 @@ const EmptyHint = styled.span`
 
 export const SectionView = () => {
 	const { sectionId } = useParams();
-	const { data: animu } = useAnimu();
+	const { data: library } = useLibrary();
 	const { data: settings } = useSettings();
 	const [viewMode, setViewMode] = useState<ViewMode>("grid");
 	const deferredViewMode = useDeferredValue(viewMode);
@@ -138,13 +138,13 @@ export const SectionView = () => {
 		appliedDefaults.current = true;
 	}, [settings]);
 
-	const section = sectionId ? animu?.sections[sectionId] : undefined;
-	const sections = useMemo(() => (animu ? sortedSections(animu.sections) : []), [animu]);
+	const section = sectionId ? library?.sections[sectionId] : undefined;
+	const sections = useMemo(() => (library ? sortedSections(library.sections) : []), [library]);
 	const memberIds = useMemo(() => (section ? sectionEntryIds(section) : []), [section]);
 	const entries = useMemo(() => {
-		if (!animu) return [];
-		return memberIds.map((id) => animu.entries[id]).filter((e): e is Entry => e != null);
-	}, [memberIds, animu]);
+		if (!library) return [];
+		return memberIds.map((id) => library.entries[id]).filter((e): e is Entry => e != null);
+	}, [memberIds, library]);
 	const entryOrder = useMemo(() => new Map(memberIds.map((id, index) => [id, index])), [memberIds]);
 
 	const reorderMutation = useReorderSectionEntries();

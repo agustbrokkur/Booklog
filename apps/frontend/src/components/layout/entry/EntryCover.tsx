@@ -10,7 +10,7 @@ const Wrap = styled.div`
 	// align-self: stretch;
 	border-radius: 6px;
 	overflow: hidden;
-	background: #242428;
+	background: var(--bg-4);
 	position: relative;
 	flex-shrink: 0;
 	cursor: pointer;
@@ -34,7 +34,7 @@ const Placeholder = styled.div`
 	padding: 12px;
 	text-align: center;
 
-	color: #a1a1aa;
+	color: var(--text-dimmer);
 	font-size: 0.9rem;
 	font-weight: 500;
 `;
@@ -42,6 +42,6 @@ const Placeholder = styled.div`
 export const EntryCover = ({ src, title, onClick, favorite }: { src?: string; title: string; onClick: () => void; favorite?: boolean }) => (
 	<Wrap onClick={onClick} className="cover">
 		{src ? <Img src={src} alt={title} loading="lazy" decoding="async" /> : <Placeholder>{title}</Placeholder>}
-		{favorite && <Star size={14} fill="#fbbf24" color="#fbbf24" style={{ position: "absolute", top: 6, right: 6 }} />}
+		{favorite && <Star size={14} fill="var(--color-gold)" color="var(--color-gold)" style={{ position: "absolute", top: 6, right: 6 }} />}
 	</Wrap>
 );

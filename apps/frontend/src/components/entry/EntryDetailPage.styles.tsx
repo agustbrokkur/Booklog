@@ -29,7 +29,7 @@ export const BackLink = styled(Link)`
 	}
 `;
 
-export const FranchiseSection = styled.div`
+export const SeriesSection = styled.div`
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
@@ -37,14 +37,14 @@ export const FranchiseSection = styled.div`
 	border-top: 1px solid var(--border);
 `;
 
-export const FranchiseHeading = styled.h3`
+export const SeriesHeading = styled.h3`
 	font-family: var(--font-display);
 	font-size: 20px;
 	letter-spacing: 0.5px;
 	color: var(--text);
 `;
 
-export const FranchiseGrid = styled.div`
+export const SeriesGrid = styled.div`
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
 	gap: 16px;

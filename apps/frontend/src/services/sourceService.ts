@@ -11,13 +11,16 @@ export const searchSources = async (query: string): Promise<SourceCandidate[]> =
 		body: JSON.stringify({ query }),
 	});
 
-	if (!res.ok) throw new Error("Failed to search AniList");
+	if (!res.ok) {
+		const body = await res.json().catch(() => null);
+		throw new Error(body?.message ?? "Failed to search Google Books");
+	}
 
 	return res.json();
 };
 
 export const applyEntrySource = async (entryId: string, source: EntrySource): Promise<void> => {
-	const res = await fetch(`${BASE_API_URL}/animu/entries/${entryId}/source`, {
+	const res = await fetch(`${BASE_API_URL}/library/entries/${entryId}/source`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(source),
