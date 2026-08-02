@@ -43,6 +43,11 @@ export function isValidOptionalNumber(value: number | null): boolean {
     return Number.isFinite(value) && value >= 0;
 }
 
+/** For epoch-millisecond timestamps, unlike counts/ratings — negative is valid (anything published before 1970). */
+export function isValidOptionalTimestamp(value: number | null): boolean {
+    return value === null || Number.isFinite(value);
+}
+
 export function validateSectionEntries(sectionEntryList: string[]): string | null {
     if (!isValidIdArray(sectionEntryList)) {
         return "Invalid section entry list";
@@ -236,7 +241,8 @@ export function validateEntrySource(entrySource: EntrySource): string | null {
     if (!isValidString(entrySource.title)) {
         return "Invalid title";
     }
-    if (!isValidString(entrySource.synopsis)) {
+    // Empty is normal and common (Open Library/Hardcover frequently have no description) — only the type matters.
+    if (typeof entrySource.synopsis !== "string") {
         return "Invalid Synopsis";
     }
     if (entrySource.publisher !== null && !isValidString(entrySource.publisher)) {
@@ -257,7 +263,7 @@ export function validateEntrySource(entrySource: EntrySource): string | null {
     if (!isValidOptionalNumber(entrySource.communityRating)) {
         return "Invalid communityRating";
     }
-    if (!isValidOptionalNumber(entrySource.publishedDate)) {
+    if (!isValidOptionalTimestamp(entrySource.publishedDate)) {
         return "Invalid publishedDate";
     }
 

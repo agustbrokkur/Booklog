@@ -784,10 +784,20 @@ export const SourceManagerView = () => {
 				<SourceMatchPicker
 					entryTitle={resolveEntry(pickerEntry).displayTitle}
 					onClose={() => setPickerEntry(null)}
-					onSelect={(source) => {
-						applySource({ entryId: pickerEntry.id, source });
-						setPickerEntry(null);
-					}}
+					onSelect={(source) =>
+						new Promise<void>((resolve, reject) => {
+							applySource(
+								{ entryId: pickerEntry.id, source },
+								{
+									onSuccess: () => {
+										setPickerEntry(null);
+										resolve();
+									},
+									onError: reject,
+								},
+							);
+						})
+					}
 				/>
 			)}
 		</Wrap>

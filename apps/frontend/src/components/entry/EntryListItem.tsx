@@ -16,6 +16,7 @@ import React, { useEffect, useState } from "react";
 import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useLibrary";
 import { useOpenMenuTracker } from "../../hooks/useOpenMenuTracker";
 import { useEntryPanel } from "../../context/EntryPanelContext";
+import { roundRating } from "../../utils/formatRating";
 
 /** Baseline compact card height (a minimum, not a cap — long titles grow it) — used by grids that estimate row heights, e.g. the Overview page's 2-row clip. */
 export const COMPACT_ENTRY_HEIGHT = 104;
@@ -351,7 +352,7 @@ export const EntryListItem = React.memo(({ entry, order, sections, compact = fal
 							{ratingValue != null && (
 								<Rating $color={ratingColor}>
 									<Star size={compact ? 11 : 13} fill={ratingColor} />
-									{ratingValue}
+									{roundRating(ratingValue)}
 								</Rating>
 							)}
 							{total != null && (

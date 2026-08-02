@@ -20,6 +20,7 @@ import React from "react";
 import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useLibrary";
 import { useOpenMenuTracker } from "../../hooks/useOpenMenuTracker";
 import { useEntryPanel } from "../../context/EntryPanelContext";
+import { roundRating } from "../../utils/formatRating";
 
 const STATUS_COLORS: Record<Status, [string, string, string]> = {
 	unsorted: ["#8a7d6b", "rgba(90,80,64,0.35)", "#5a5040"],
@@ -79,7 +80,7 @@ export const EntryDetailItem = React.memo(({ entry, order, sections }: EntryDeta
 					{entry.source?.communityRating != null && (
 						<EntryPill color="var(--color-gold)" bg="var(--color-gold-dim)" border="#a3841f">
 							<Star size={11} fill="var(--color-gold)" />
-							{entry.source.communityRating}
+							{roundRating(entry.source.communityRating)}
 						</EntryPill>
 					)}
 					<EntryPill>

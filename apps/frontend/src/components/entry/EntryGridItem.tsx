@@ -14,6 +14,7 @@ import React from "react";
 import { useAdjustEntryProgress, useMoveEntryToSection, useUpdateEntryMediaType, useUpdateEntryStatus } from "../../hooks/useLibrary";
 import { useOpenMenuTracker } from "../../hooks/useOpenMenuTracker";
 import { useEntryPanel } from "../../context/EntryPanelContext";
+import { roundRating } from "../../utils/formatRating";
 
 const Wrap = styled.div`
 	display: flex;
@@ -174,7 +175,7 @@ export const EntryGridItem = React.memo(({ entry, sections }: Props) => {
 				{ratingValue != null && (
 					<RatingBadge $color={ratingColor}>
 						<Star size={10} fill={ratingColor} />
-						{ratingValue}
+						{roundRating(ratingValue)}
 					</RatingBadge>
 				)}
 

@@ -14,6 +14,7 @@ import { StatusMenu } from "../layout/entry/StatusMenu";
 import { MoveMenu } from "../layout/entry/MoveMenu";
 import { SourceMatchPicker } from "../source/SourceMatchPicker";
 import { ImageLightbox } from "../ui/ImageLightbox";
+import { roundRating } from "../../utils/formatRating";
 import {
 	ActionButton,
 	ActionsRow,
@@ -172,7 +173,7 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 							<StatValue $color="var(--color-gold)" $muted={entry.source?.communityRating == null} $large={large}>
 								{entry.source?.communityRating != null ? (
 									<>
-										<Star size={12} fill="var(--color-gold)" /> {entry.source.communityRating}
+										<Star size={12} fill="var(--color-gold)" /> {roundRating(entry.source.communityRating)}
 									</>
 								) : (
 									"—"
@@ -392,10 +393,20 @@ export const EntryDetailBody = ({ entry, sections, onDeleted, large }: EntryDeta
 				<SourceMatchPicker
 					entryTitle={displayTitle}
 					onClose={() => setPickingSource(false)}
-					onSelect={(source) => {
-						applySource({ entryId: entry.id, source });
-						setPickingSource(false);
-					}}
+					onSelect={(source) =>
+						new Promise<void>((resolve, reject) => {
+							applySource(
+								{ entryId: entry.id, source },
+								{
+									onSuccess: () => {
+										setPickingSource(false);
+										resolve();
+									},
+									onError: reject,
+								},
+							);
+						})
+					}
 				/>
 			)}
 

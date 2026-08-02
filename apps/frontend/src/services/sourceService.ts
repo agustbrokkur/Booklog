@@ -13,7 +13,7 @@ export const searchSources = async (query: string): Promise<SourceCandidate[]> =
 
 	if (!res.ok) {
 		const body = await res.json().catch(() => null);
-		throw new Error(body?.message ?? "Failed to search Google Books");
+		throw new Error(body?.message ?? "Failed to search for sources");
 	}
 
 	return res.json();
@@ -26,7 +26,10 @@ export const applyEntrySource = async (entryId: string, source: EntrySource): Pr
 		body: JSON.stringify(source),
 	});
 
-	if (!res.ok) throw new Error("Failed to update entry source");
+	if (!res.ok) {
+		const body = await res.json().catch(() => null);
+		throw new Error(body?.message ?? "Failed to update entry source");
+	}
 };
 
 export const startBatchFetch = async (mode: "all" | "missing", entryIds: string[] | null = null): Promise<{ jobId: string }> => {
